@@ -1,0 +1,207 @@
+# LovePDFReader: Business Requirements Document (BRD)
+
+| Field | Value |
+|---|---|
+| Version | 1.2 |
+| Status | Approved for build |
+| Last updated | 2026-12-20 |
+
+> **How this document is used:** every change request is first added, removed or modified here (and logged in the Change Log at the bottom), and only then implemented. If the code and this document disagree, this document wins until it is updated.
+
+---
+
+## 1. Vision
+
+A PDF reader that makes reading a PDF feel like studying a real book: you highlight with colored markers, stick notes on pages, write chapter summaries, and all of it is organized into a personal notebook you can jump back from. It works on laptop, tablet and phone, remembers where you stopped, and can set the mood with colored lighting themes and soothing background sounds.
+
+## 2. Users and roles
+
+| Role | Description |
+|---|---|
+| **Master (Admin)** | One account. Creates, disables and deletes users, resets passwords, sets each user's upload limit. Also a reader. |
+| **Reader** | Created by the Admin only. Logs in, uploads their own PDFs, reads and annotates. |
+
+- **BR-1.1** Public self sign-up is disabled. Only the Admin can create accounts.
+- **BR-1.2** Each user can see and change **only their own** PDFs, highlights, notes, summaries and progress (enforced at the database level).
+- **BR-1.3** The Admin **cannot** read other users' PDFs or notes. The Admin sees only account information and storage usage.
+- **BR-1.4** Login with email and password. "Forgot password" is handled by the Admin resetting it.
+
+## 3. Platforms
+
+- **BR-2.1** One responsive web app for laptop, tablet and phone.
+- **BR-2.2** Installable on devices as a PWA (Progressive Web App).
+- **BR-2.3** Hosted online. Data syncs across all of a user's devices.
+
+## 4. Library and PDFs
+
+- **BR-3.1** Users upload PDFs to their own private library.
+- **BR-3.2** Only PDFs with selectable text are supported in v1. Scanned or image PDFs open but cannot be highlighted (no OCR in v1).
+- **BR-3.3** The library shows title, cover thumbnail (page 1), progress %, and last opened date. Most recently opened PDFs come first.
+- **BR-3.4** Users can rename and delete their PDFs. Deleting a PDF deletes its annotations.
+- **BR-3.5** Each user has an upload storage limit set by the Admin (default: 200 MB).
+- **BR-3.6** Max file size per PDF: 50 MB.
+
+## 5. Reading experience
+
+### 5.1 Page modes
+- **BR-4.1** Single page mode.
+- **BR-4.2** Double page (book spread) mode, laid out like a printed book: page 1 (cover) alone, then 2–3, 4–5, and so on.
+- **BR-4.3** On phones, single page mode only. On tablets, double page is the default in landscape.
+- **BR-4.4** Zoom in, zoom out, fit width, fit page.
+- **BR-4.5** Navigation: next/previous page, go to page number, table of contents (from the PDF outline when present), swipe on touch devices, arrow keys on laptop.
+- **BR-4.5a** Floating **Previous** (bottom-left) and **Next** (bottom-right) buttons stay on screen over the page at all times, so the reader never has to scroll back up to turn the page. Moving to a new page starts it at the top.
+
+### 5.2 Continue reading and Pause
+- **BR-4.6** The current page and position are saved automatically while reading and synced to the account.
+- **BR-4.7** Opening a PDF on any device resumes at the last saved position.
+- **BR-4.8** A **Pause** button ends the reading session, saves the position immediately, and records reading time.
+- **BR-4.9** Reading sessions (start, end, duration, pages) are stored per user and PDF for future stats.
+
+### 5.3 Lighting and color themes
+- **BR-4.10** Themes are colored, not only black and white. Presets:
+  - **Paper / Sepia**: warm cream page
+  - **Warm Night Light**: amber tint, reduced blue light
+  - **Study Focus**: soft blue-green tint
+  - **Midnight**: dark background, readable warm-toned text
+  - **Gradient moods** (e.g. Dusk, Forest, Ocean): colored gradient around the page with a matching page tint
+- **BR-4.11** Custom theme: the user picks page tint, background (solid or gradient), and brightness.
+- **BR-4.12** Text must stay sharp and readable in every theme.
+- **BR-4.13** The chosen theme is remembered per user (and optionally per PDF).
+
+### 5.4 Ambient sounds (optional, off by default)
+- **BR-4.14** Background sounds: Rain, Fireplace, Café, Forest, Ocean, Night crickets, Soft piano.
+- **BR-4.15** Mix several sounds with individual volume sliders.
+- **BR-4.16** Mood presets by reading type, e.g. *Novel – Cozy*, *Study – Focus*, *Fantasy – Mystic*.
+- **BR-4.17** Sound choices are remembered per user. Only free, royalty-free (CC0 or Pixabay licence) audio is used.
+
+## 6. Highlighters
+
+- **BR-5.1** Four highlighter colors, each mapped to a notebook section:
+
+| Color | Section |
+|---|---|
+| 🔴 Red | **Critical** |
+| 🟡 Yellow | **Do Not Forget** |
+| 🟢 Green | **Something New** |
+| 🔵 Blue | **Remember This** |
+
+- **BR-5.2** Select text, then pick a color to highlight. Works with mouse and touch.
+- **BR-5.3** Each highlight stores: text, color/section, page number, chapter (if known), position on the page, created date, and an optional comment.
+- **BR-5.4** Highlights stay correctly positioned at any zoom, page mode, theme or device.
+- **BR-5.5** Users can change a highlight's color (moving it to another section), add or edit its comment, or delete it.
+
+## 7. Sticky notes
+
+- **BR-6.1** Three sticky note colors, each mapped to a notebook section:
+
+| Color | Section |
+|---|---|
+| 🟠 Orange | **Critical** |
+| 🟢 Green | **New & Important** |
+| 🟡 Yellow | **Do Not Forget** |
+
+- **BR-6.2** A sticky note is placed by tapping a point on the page. It shows a **pin** at that point.
+- **BR-6.3** Each note has a **header** (title) and a **body**.
+- **BR-6.4** After it is saved, the note **folds** into a small colored tab near the pin.
+- **BR-6.5** When a note is open, a **leader line** connects it to the exact point it refers to.
+- **BR-6.6** Users can unfold, edit, move, recolor and delete notes.
+
+## 8. Notebook (study view)
+
+- **BR-7.1** A notebook panel lists everything, grouped into sections:
+  - Highlights: Critical, Do Not Forget, Something New, Remember This
+  - Sticky notes: Critical, New & Important, Do Not Forget
+  - Chapter summaries
+- **BR-7.2** Each entry shows its header or text snippet and **page number**.
+- **BR-7.3** Clicking a highlight jumps to its page and briefly flashes it.
+- **BR-7.4** Clicking a sticky note opens the PDF at that page, unfolds the note and shows its leader line.
+- **BR-7.5** Filter by PDF, section and chapter. Sort by page or by date.
+- **BR-7.6** Search across all of a user's highlights, notes and summaries.
+
+## 9. Chapter summaries
+
+- **BR-8.1** Users write their own summaries (no AI in v1).
+- **BR-8.2** A summary can belong to a **chapter** or to a user-named **concept**.
+- **BR-8.3** The chapter list is pre-filled from the PDF's table of contents when available. Users can add, rename and remove chapters or concepts.
+- **BR-8.4** Each summary records its page range (optional) and last edited date.
+- **BR-8.5** Basic text formatting: headings, bold, bullet lists.
+
+## 10. Export
+
+- **BR-9.1** Export a PDF's notebook (highlights, notes, summaries) as Markdown and as a printable PDF revision sheet.
+
+## 11. Admin panel
+
+- **BR-10.1** Admin-only page: list users (email, name, role, status, storage used / limit, last login).
+- **BR-10.2** Create user (email, name, temporary password).
+- **BR-10.3** Reset a user's password, disable or enable, delete user (and all their data).
+- **BR-10.4** Change a user's storage limit.
+
+## 12. Non-functional requirements
+
+- **NFR-1 Cost:** runs on free tiers (Supabase Free, Vercel Hobby) during v1.
+- **NFR-2 Security:** private storage bucket; database row-level security on every table; admin actions run server-side; the service/secret key is never shipped to the browser or committed to git.
+- **NFR-3 Performance:** open a 300-page PDF and show page 1 within ~3 s on broadband; render pages lazily.
+- **NFR-4 Responsiveness:** usable from 360 px wide phones up to desktop.
+- **NFR-5 Data safety:** annotations auto-save; no "save" button is needed.
+
+## 13. Out of scope for v1 (possible later)
+
+- AI chapter summaries
+- OCR for scanned PDFs
+- Flashcard or revision mode from highlights
+- Page-flip animation
+- Sharing PDFs or notes between users
+- Native app-store apps or a desktop .exe
+- Reading stats dashboard (data is collected from v1, UI comes later)
+
+## 14. Technical architecture
+
+| Layer | Choice |
+|---|---|
+| Frontend | React + TypeScript + Vite |
+| PDF engine | PDF.js (pdfjs-dist) |
+| Backend: auth, database, storage | Supabase (Postgres, Auth, Storage, Edge Functions) |
+| Admin operations | Supabase Edge Function using the service key server-side |
+| Hosting | Vercel (auto-deploy from GitHub) |
+| Audio | Howler.js |
+| PWA | vite-plugin-pwa |
+
+**Known limits:** Supabase Free gives 500 MB database and 1 GB file storage, and pauses after about 7 days of inactivity (the first load after a pause is slow).
+
+### 14.1 Data model
+
+| Table | Purpose |
+|---|---|
+| `profiles` | One row per user: name, role (`admin` / `reader`), status, storage limit |
+| `documents` | Uploaded PDFs: title, storage path, size, page count, fingerprint, cover thumbnail (small JPEG) |
+| `reading_progress` | Last page and position per user and PDF |
+| `reading_sessions` | Start, end, duration and pages per session |
+| `highlights` | Color/section, text, page, position rectangles, comment |
+| `sticky_notes` | Color/section, header, body, page, anchor point, note position, folded state |
+| `chapter_summaries` | Chapter or concept, page range, summary text |
+| `user_preferences` | Theme, custom theme, page mode, sounds |
+
+Positions are stored in **PDF page coordinates** (normalized 0–1), so annotations stay accurate at any zoom or screen size.
+
+## 15. Delivery phases
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Repo, app scaffold, Supabase setup, login, Admin creates users | ✅ Done |
+| 1 | Library and upload, reader (single/double page), themes, resume and Pause, first deploy | In progress |
+| 2 | Highlighters and notebook with jump-to-highlight | Planned |
+| 3 | Sticky notes (pin, fold, leader line, open from notebook) | Planned |
+| 4 | Chapter summaries, search, export | Planned |
+| 5 | Ambient sounds and mood presets | Planned |
+| 6 | Phone and tablet polish, PWA install, final deploy | Planned |
+
+---
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-12-20 | Initial BRD from brainstorming sessions. |
+| 1.1 | 2026-12-20 | Phase 0 done. Clarified double-page layout (cover alone, then pairs), library sort order, and that cover thumbnails are stored with each document. Phase 1 started. |
+| 1.2 | 2026-12-20 | Added BR-4.5a: floating Previous/Next buttons at the bottom-left and bottom-right of the reading area. |
