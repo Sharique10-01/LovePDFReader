@@ -1003,6 +1003,8 @@ export default function ReaderPage() {
 
         {panel === 'notebook' && (
           <NotebookPanel
+            documentId={id!}
+            onToast={(text) => setToast({ text })}
             highlights={highlights}
             notes={notes}
             onGo={goToHighlight}

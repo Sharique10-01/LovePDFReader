@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.17 |
+| Version | 1.18 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -165,6 +165,12 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 ## 10. Export
 
 - **BR-9.1** Export a PDF's notebook (highlights, notes, summaries) as Markdown and as a printable PDF revision sheet.
+- **BR-9.2 Where (Stage 4C):** an **Export** button with two choices, "Markdown file" and "Revision sheet (print or save as PDF)":
+  - on the Notebook page once a book is chosen (with All books it explains "Pick a book to export");
+  - in the reader's Notebook panel, for the open book.
+- **BR-9.3 What is exported:** the whole book's notebook, whatever the filters: the book title and export date; **summaries** (chapters in book order, then concepts, with page ranges and formatting); **highlights** by section (Critical, Do Not Forget, Something New, Remember This) in page order, each with its text, page, chapter and comment; **sticky notes** by section, each with header, body and page. Empty sections are left out.
+- **BR-9.4 Markdown file:** downloads as "<book title> – notebook.md", readable in any notes app.
+- **BR-9.5 Revision sheet:** opens a clean, print-ready page (A4, no app menus, colour markers that print) with a "Print or save as PDF" button that opens the browser's print dialog, and a Back button.
 
 ## 11. Admin panel
 
@@ -244,7 +250,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | ✅ Done |
 | 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | ✅ Done |
 | 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | ✅ Done |
-| 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | Stage 4A ✅ (pushed) · Stage 4B built, awaiting your check |
+| 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | Stage 4A ✅ · Stage 4B ✅ (pushed) · Stage 4C built, awaiting your check |
 | 5 | Ambient sounds and mood presets | Planned |
 | 6 | Phone and tablet polish, PWA install, final deploy | Planned |
 
@@ -272,3 +278,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.15 | 2026-12-26 | The note's pin pierces the top-right corner of its tab or card; an open note's point is shown by a small dot at the end of the leader line, which can be dragged (BR-6.9–6.11). |
 | 1.16 | 2026-12-26 | Added BR-5.7a: tapping a highlight shows its text, colour, section and comment in the bar. Toolbar zoom moves into the Lighting panel below 1360 px wide to make room for the Summaries button. |
 | 1.17 | 2026-12-26 | Stage 4A done and pushed. Stage 4B started; added BR-7.10 (summaries on the Notebook page and in its search). |
+| 1.18 | 2026-12-26 | Stage 4B done and pushed. Stage 4C started; added BR-9.2–9.5 (export button, contents, Markdown file, printable revision sheet). |

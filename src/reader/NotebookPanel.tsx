@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react'
 import Icon from '../components/Icon'
 import Pin from './Pin'
+import ExportMenu from '../components/ExportMenu'
 import { HIGHLIGHT_COLORS, type Highlight } from '../lib/highlightColors'
 import type { StickyNote } from '../lib/noteColors'
 import { SECTIONS, hlSection, hlY, noteSection, noteY, type Section } from '../lib/notebookSections'
 
 interface Props {
+  documentId: string
+  onToast: (text: string) => void
   highlights: Highlight[]
   notes: StickyNote[]
   onGo: (h: Highlight) => void
@@ -65,7 +68,7 @@ function SectionDot({ s }: { s: Section }) {
 }
 
 /** This book's highlights and sticky notes, grouped by notebook section (BR-7.1, BR-7.7, BR-7.9). */
-export default function NotebookPanel({ highlights, notes, onGo, onGoNote, onClose }: Props) {
+export default function NotebookPanel({ documentId, onToast, highlights, notes, onGo, onGoNote, onClose }: Props) {
   const [filter, setFilter] = useState<string>('all')
   const [sort, setSort] = useState<Sort>('page')
 
@@ -110,6 +113,9 @@ export default function NotebookPanel({ highlights, notes, onGo, onGoNote, onClo
         <h3>
           Notebook <span className="nb-count">{items.length}</span>
         </h3>
+        <span className="nb-head-actions">
+          <ExportMenu documentId={documentId} onMessage={onToast} className="align-right compact" />
+        </span>
         <button className="icon-btn" onClick={onClose} aria-label="Close notebook">
           <Icon name="close" size={20} />
         </button>

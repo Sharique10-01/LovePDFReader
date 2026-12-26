@@ -7,6 +7,7 @@ import { edited, listAllSummaries, type NotebookSummary } from '../lib/summaries
 import { HIGHLIGHT_COLORS } from '../lib/highlightColors'
 import { SECTIONS, SUMMARY_SECTION, hlSection, hlY, noteSection, noteY, plural, type Section } from '../lib/notebookSections'
 import Pin from '../reader/Pin'
+import ExportMenu from '../components/ExportMenu'
 import './notebook.css'
 
 type Sort = 'page' | 'newest'
@@ -45,6 +46,7 @@ export default function NotebookPage() {
   const [chapter, setChapter] = useState('all')
   const [section, setSection] = useState('all')
   const [sort, setSort] = useState<Sort>('page')
+  const [message, setMessage] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -152,7 +154,18 @@ export default function NotebookPage() {
           <h1>Notebook</h1>
           <p>{subtitle}</p>
         </div>
+        {items && items.length > 0 && (
+          <ExportMenu documentId={book === 'all' ? null : book} onMessage={setMessage} className="align-right" />
+        )}
       </div>
+      {message && (
+        <div className="notice nbp-message" role="status">
+          {message}
+          <button className="icon-btn" onClick={() => setMessage(null)} aria-label="Dismiss">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      )}
 
       {error ? (
         <div className="notice error">{error}</div>

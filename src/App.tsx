@@ -10,6 +10,7 @@ import AdminPage from './pages/AdminPage'
 import AccountPage from './pages/AccountPage'
 import NotebookPage from './pages/NotebookPage'
 import ReaderPage from './reader/ReaderPage'
+import PrintSheet from './pages/PrintSheet'
 
 function RequireAuth({ adminOnly = false, children }: { adminOnly?: boolean; children: ReactNode }) {
   const { session, profile, loading } = useAuth()
@@ -141,6 +142,14 @@ export default function App() {
             element={
               <RequireAuth>
                 <ReaderPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/print/:id"
+            element={
+              <RequireAuth>
+                <PrintSheet />
               </RequireAuth>
             }
           />
