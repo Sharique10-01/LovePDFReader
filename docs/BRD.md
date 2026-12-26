@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -127,6 +127,13 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
   - Tapping an entry turns to that page, scrolls the highlight into view and flashes it (BR-7.3). On phones the sheet closes so the page can be seen.
   - With no highlights yet, the panel explains how to make one.
   - Only one side panel (Contents, Notebook, Lighting) is open at a time.
+- **BR-7.8 Notebook page (Stage 2C):** a **Notebook** tab in the main navigation (top bar on computers, bottom tab bar on phones) opens all of the user's highlights from every book:
+  - Filters: book (All books or one), section chips with counts, and chapter (once a book is chosen). Sort: by book and page, or newest first.
+  - A search box matches highlight text and comments (not case-sensitive) as you type.
+  - Entries are grouped by section, as in the reader panel, and also show the book's title.
+  - Tapping an entry opens the book at that page and flashes the highlight (BR-7.3).
+  - Friendly messages when there are no highlights yet, or nothing matches the filters.
+  - Searching sticky notes and summaries joins this search when those features arrive (Phases 3 and 4).
 
 ## 9. Chapter summaries
 
@@ -216,7 +223,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 0 | Repo, app scaffold, Supabase setup, login, Admin creates users | ✅ Done |
 | 1 | Library and upload, reader (single/double page), themes, resume and Pause, first deploy | ✅ Done |
 | 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | ✅ Done |
-| 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | Stage 2A ✅ (pushed) · Stage 2B built, awaiting your check |
+| 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | Stage 2A ✅ · Stage 2B ✅ (pushed) · Stage 2C built, awaiting your check |
 | 3 | Sticky notes (pin, fold, leader line, open from notebook) | Planned |
 | 4 | Chapter summaries, search, export | Planned |
 | 5 | Ambient sounds and mood presets | Planned |
@@ -239,3 +246,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.8 | 2026-12-26 | BR-5.7: a commented highlight shows a pushpin in its own colour instead of a dot; tapping the pin opens it. |
 | 1.9 | 2026-12-26 | BR-5.7: every highlight shows its pin, not only commented ones. |
 | 1.10 | 2026-12-26 | BR-5.7 decided: the pin appears only on highlights that have a comment (replaces 1.9). |
+| 1.11 | 2026-12-26 | Stage 2B done and pushed. Stage 2C started; added BR-7.8 (Notebook page for all books). |

@@ -1,0 +1,93 @@
+/* Notebook page (BR-7.8) */
+.notebook-page { max-width: 880px; }
+.nbp-tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.nbp-search { flex: 1 1 280px; height: 44px; gap: 8px; color: var(--muted); }
+.nbp-search input { color: var(--ink); font-size: 15px; }
+.nbp-search input::-webkit-search-cancel-button { display: none; }
+.nbp-select {
+  height: 44px;
+  max-width: 100%;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  appearance: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.nbp-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+
+.nbp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
+.nbp-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nbp-chips button:hover { background: var(--surface-2); }
+.nbp-chips button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+.nbp-chips button.on .nbp-n { color: rgba(255, 255, 255, 0.7); }
+.nbp-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
+.nbp-n { color: var(--muted); font-weight: 500; }
+
+.nbp-sections { display: flex; flex-direction: column; gap: 28px; }
+.nbp-section h2 { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--ink-3); }
+.nbp-section h2 .nbp-n { margin-left: auto; }
+.nbp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.nbp-entry {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: inset 4px 0 0 var(--nbp-c), var(--shadow-sm);
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.nbp-entry:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.nbp-red { --nbp-c: #ef4444; }
+.nbp-yellow { --nbp-c: #eab308; }
+.nbp-green { --nbp-c: #22c55e; }
+.nbp-blue { --nbp-c: #3b82f6; }
+.nbp-text { font-family: var(--font-serif); font-size: 16px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.nbp-comment { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.nbp-comment svg { flex: none; }
+.nbp-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--muted); }
+.nbp-book { font-weight: 600; color: var(--ink-3); }
+
+.nbp-skeleton { height: 112px; border-radius: 14px; background: linear-gradient(90deg, #ededf0 0%, #f6f6f7 50%, #ededf0 100%); background-size: 200% 100%; animation: nbp-shimmer 1.2s ease infinite; }
+@keyframes nbp-shimmer { to { background-position: -200% 0; } }
+.nbp-empty h3 { margin-top: 8px; }
+.nbp-dots { display: flex; gap: 8px; }
+.nbp-dots span { width: 16px; height: 16px; border-radius: 50%; }
+
+@media (max-width: 699px) {
+  .nbp-tools { gap: 8px; }
+  .nbp-search { flex-basis: 100%; }
+  .nbp-select { flex: 1 1 140px; min-width: 0; }
+  .nbp-chips { flex-wrap: nowrap; overflow-x: auto; margin: -6px -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
+  .nbp-chips::-webkit-scrollbar { display: none; }
+  .nbp-chips button { flex: none; }
+  .nbp-entry { padding: 14px 14px 12px 18px; }
+  .nbp-text { font-size: 15.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nbp-skeleton { animation: none; }
+}

@@ -33,3 +33,20 @@ export async function deleteHighlight(id: string) {
   const { error } = await supabase.from('highlights').delete().eq('id', id)
   if (error) throw error
 }
+
+export interface NotebookItem extends Highlight {
+  book_title: string
+}
+
+/** Every highlight the user has made, in every book, with the book's title (BR-7.8). */
+export async function listAllHighlights(): Promise<NotebookItem[]> {
+  const { data, error } = await supabase
+    .from('highlights')
+    .select('*, documents(title)')
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []).map((row) => {
+    const { documents, ...h } = row as Highlight & { documents: { title: string } | null }
+    return { ...h, book_title: documents?.title ?? 'Untitled' }
+  })
+}

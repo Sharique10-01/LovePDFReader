@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import { useAuth } from '../auth/AuthProvider'
 import { downloadPdf, getDocument, getProgress, markOpened, saveProgress, type DocumentRow } from '../lib/documents'
@@ -54,6 +54,8 @@ export default function ReaderPage() {
   const { id } = useParams<{ id: string }>()
   const { profile } = useAuth()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const openedFromNotebook = useRef(searchParams.has('hl'))
   const { prefs, update, hasSaved } = usePreferences(profile?.id)
 
   const [doc, setDoc] = useState<DocumentRow | null>(null)
@@ -104,7 +106,7 @@ export default function ReaderPage() {
         setPage(start)
         if (progress && (progress.page > 1 || progress.position > 0)) {
           restorePos.current = progress.position
-          setToast({ text: `Welcome back! Resumed at page ${start}.` })
+          if (!openedFromNotebook.current) setToast({ text: `Welcome back! Resumed at page ${start}.` })
         }
         setPdf(loaded)
         markOpened(id)
@@ -329,7 +331,11 @@ export default function ReaderPage() {
     if (!id) return
     let cancelled = false
     listHighlights(id)
-      .then((list) => !cancelled && setHighlights(list))
+      .then((list) => {
+        if (cancelled) return
+        highlightsLoaded.current = true
+        setHighlights(list)
+      })
       .catch(() => !cancelled && setToast({ text: "Couldn't load your highlights. Reload to try again." }))
     return () => {
       cancelled = true
@@ -498,6 +504,20 @@ export default function ReaderPage() {
       window.clearTimeout(clearTimer)
     }
   }, [flashId])
+
+  // Opened from the Notebook page (?hl=<id>): go straight to that highlight instead of the saved place
+  const deepLinkId = searchParams.get('hl')
+  const highlightsLoaded = useRef(false)
+  useEffect(() => {
+    if (!deepLinkId || !pdf || !highlightsLoaded.current) return
+    const h = highlights.find((x) => x.id === deepLinkId)
+    setSearchParams({}, { replace: true })
+    if (!h) return
+    restorePos.current = null
+    setToast(null)
+    goToHighlight(h)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deepLinkId, pdf, highlights])
 
   const selBox = useCallback(
     () => (viewerRef.current ? readSelection(viewerRef.current)?.box : null) ?? sel?.box ?? null,

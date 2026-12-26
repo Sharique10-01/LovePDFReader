@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage'
 import LibraryPage from './pages/LibraryPage'
 import AdminPage from './pages/AdminPage'
 import AccountPage from './pages/AccountPage'
+import NotebookPage from './pages/NotebookPage'
 import ReaderPage from './reader/ReaderPage'
 
 function RequireAuth({ adminOnly = false, children }: { adminOnly?: boolean; children: ReactNode }) {
@@ -74,6 +75,7 @@ function Shell() {
             <NavLink to="/" end>
               Library
             </NavLink>
+            <NavLink to="/notebook">Notebook</NavLink>
             {isAdmin && <NavLink to="/admin">Admin</NavLink>}
           </nav>
           <AccountMenu />
@@ -89,6 +91,10 @@ function Shell() {
         <NavLink to="/" end>
           <Icon name="book" size={24} />
           Library
+        </NavLink>
+        <NavLink to="/notebook">
+          <Icon name="notebook" size={24} />
+          Notebook
         </NavLink>
         {isAdmin && (
           <NavLink to="/admin">
@@ -146,6 +152,7 @@ export default function App() {
             }
           >
             <Route index element={<LibraryPage />} />
+            <Route path="notebook" element={<NotebookPage />} />
             <Route path="account" element={<AccountPage />} />
             <Route
               path="admin"
