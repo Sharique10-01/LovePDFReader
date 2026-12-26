@@ -3,19 +3,33 @@ import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon'
 import { listAllHighlights, type NotebookItem } from '../lib/highlights'
 import { listAllNotes, type NotebookNote } from '../lib/notes'
+import { edited, listAllSummaries, type NotebookSummary } from '../lib/summaries'
 import { HIGHLIGHT_COLORS } from '../lib/highlightColors'
-import { SECTIONS, hlSection, hlY, noteSection, noteY, plural, type Section } from '../lib/notebookSections'
+import { SECTIONS, SUMMARY_SECTION, hlSection, hlY, noteSection, noteY, plural, type Section } from '../lib/notebookSections'
 import Pin from '../reader/Pin'
 import './notebook.css'
 
 type Sort = 'page' | 'newest'
-type Item = { kind: 'hl'; v: NotebookItem } | { kind: 'note'; v: NotebookNote }
+type Item = { kind: 'hl'; v: NotebookItem } | { kind: 'note'; v: NotebookNote } | { kind: 'sum'; v: NotebookSummary }
+
+const ALL_SECTIONS = [...SECTIONS, SUMMARY_SECTION]
 
 const norm = (s: string) => s.toLocaleLowerCase()
-const sectionOf = (it: Item) => (it.kind === 'hl' ? hlSection(it.v) : noteSection(it.v))
-const yOf = (it: Item) => (it.kind === 'hl' ? hlY(it.v) : noteY(it.v))
+const sectionOf = (it: Item) => (it.kind === 'hl' ? hlSection(it.v) : it.kind === 'note' ? noteSection(it.v) : SUMMARY_SECTION.id)
+const yOf = (it: Item) => (it.kind === 'hl' ? hlY(it.v) : it.kind === 'note' ? noteY(it.v) : 0)
 const textOf = (it: Item) =>
-  it.kind === 'hl' ? [it.v.text, it.v.comment ?? ''] : [it.v.header, it.v.body]
+  it.kind === 'hl' ? [it.v.text, it.v.comment ?? ''] : it.kind === 'note' ? [it.v.header, it.v.body] : [it.v.title, it.v.content]
+/** A chapter summary belongs to its own chapter; concepts to none (BR-7.10). */
+const chapterOf = (it: Item) => (it.kind === 'sum' ? (it.v.kind === 'chapter' ? it.v.title : null) : it.v.chapter ?? null)
+const pageOf = (it: Item) => (it.kind === 'sum' ? it.v.start_page ?? Infinity : it.v.page)
+const dateOf = (it: Item) => (it.kind === 'sum' ? it.v.updated_at : it.v.created_at)
+/** Summary text without its formatting marks, for the entry preview. */
+const plain = (md: string) =>
+  md
+    .split('\n')
+    .map((l) => l.replace(/^(#+|-|\*) /, '').replace(/\*\*/g, '').trim())
+    .filter(Boolean)
+    .join(' · ')
 
 function Dot({ s }: { s: Section }) {
   return <span className={`nbp-dot ${s.kind === 'note' ? 'square' : ''}`} style={{ background: s.swatch }} />
@@ -34,12 +48,13 @@ export default function NotebookPage() {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([listAllHighlights(), listAllNotes()])
-      .then(([hls, notes]) => {
+    Promise.all([listAllHighlights(), listAllNotes(), listAllSummaries()])
+      .then(([hls, notes, sums]) => {
         if (cancelled) return
         setItems([
           ...hls.map((v) => ({ kind: 'hl' as const, v })),
           ...notes.map((v) => ({ kind: 'note' as const, v })),
+          ...sums.filter((v) => v.content.trim()).map((v) => ({ kind: 'sum' as const, v })),
         ])
       })
       .catch(() => !cancelled && setError("Couldn't load your notebook. Check your connection and reload."))
@@ -57,8 +72,9 @@ export default function NotebookPage() {
   const chapters = useMemo(() => {
     if (book === 'all') return []
     const m = new Map<string, number>()
-    for (const { v } of items ?? []) {
-      if (v.document_id === book && v.chapter) m.set(v.chapter, Math.min(m.get(v.chapter) ?? Infinity, v.page))
+    for (const it of items ?? []) {
+      const c = chapterOf(it)
+      if (it.v.document_id === book && c) m.set(c, Math.min(m.get(c) ?? Infinity, pageOf(it)))
     }
     return [...m].sort((a, b) => a[1] - b[1]).map(([c]) => c)
   }, [items, book])
@@ -69,7 +85,7 @@ export default function NotebookPage() {
     return (items ?? []).filter(
       (it) =>
         (book === 'all' || it.v.document_id === book) &&
-        (chapter === 'all' || it.v.chapter === chapter) &&
+        (chapter === 'all' || chapterOf(it) === chapter) &&
         (!q || textOf(it).some((t) => norm(t).includes(q))),
     )
   }, [items, query, book, chapter])
@@ -80,15 +96,15 @@ export default function NotebookPage() {
     return c
   }, [base])
 
-  const sections = SECTIONS.filter((s) => section === 'all' || s.id === section)
+  const sections = ALL_SECTIONS.filter((s) => section === 'all' || s.id === section)
     .map((s) => ({
       ...s,
       items: base
         .filter((it) => sectionOf(it) === s.id)
         .sort((a, b) =>
           sort === 'newest'
-            ? b.v.created_at.localeCompare(a.v.created_at)
-            : a.v.book_title.localeCompare(b.v.book_title) || a.v.page - b.v.page || yOf(a) - yOf(b),
+            ? dateOf(b).localeCompare(dateOf(a))
+            : a.v.book_title.localeCompare(b.v.book_title) || pageOf(a) - pageOf(b) || yOf(a) - yOf(b),
         ),
     }))
     .filter((s) => s.items.length > 0)
@@ -102,15 +118,19 @@ export default function NotebookPage() {
     setSection('all')
   }
 
-  const nHl = items?.filter((it) => it.kind === 'hl').length ?? 0
-  const nNotes = (items?.length ?? 0) - nHl
+  const count = (k: Item['kind']) => items?.filter((it) => it.kind === k).length ?? 0
+  const parts = [
+    count('hl') && plural(count('hl'), 'highlight'),
+    count('note') && plural(count('note'), 'note'),
+    count('sum') && plural(count('sum'), 'summary').replace('summarys', 'summaries'),
+  ].filter(Boolean) as string[]
   const subtitle =
     items && items.length > 0
-      ? `${[nHl && plural(nHl, 'highlight'), nNotes && plural(nNotes, 'note')].filter(Boolean).join(' and ')} across ${plural(books.length, 'book')}`
+      ? `${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]} across ${plural(books.length, 'book')}`
       : 'Everything you highlight or note, sorted into sections'
 
   const open = (it: Item) =>
-    navigate(`/read/${it.v.document_id}?${it.kind === 'hl' ? 'hl' : 'note'}=${it.v.id}`)
+    navigate(`/read/${it.v.document_id}?${it.kind === 'hl' ? 'hl' : it.kind === 'note' ? 'note' : 'summary'}=${it.v.id}`)
 
   const chip = (s: Section) => (
     <button
@@ -118,7 +138,7 @@ export default function NotebookPage() {
       className={section === s.id ? 'on' : ''}
       onClick={() => setSection(section === s.id ? 'all' : s.id)}
       aria-pressed={section === s.id}
-      aria-label={`${s.label} ${s.kind === 'note' ? 'notes' : 'highlights'}`}
+      aria-label={s.kind === 'sum' ? s.label : `${s.label} ${s.kind === 'note' ? 'notes' : 'highlights'}`}
     >
       <Dot s={s} />
       {s.label} <span className="nbp-n">{counts[s.id] ?? 0}</span>
@@ -167,8 +187,8 @@ export default function NotebookPage() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search highlights, comments and notes"
-                aria-label="Search highlights, comments and notes"
+                placeholder="Search highlights, notes and summaries"
+                aria-label="Search highlights, notes and summaries"
               />
               {query && (
                 <button className="icon-btn" onClick={() => setQuery('')} aria-label="Clear search">
@@ -226,6 +246,8 @@ export default function NotebookPage() {
             <span className="chip-break" aria-hidden="true" />
             <span className="nbp-chip-group">Notes</span>
             {SECTIONS.filter((s) => s.kind === 'note').map(chip)}
+            <span className="nbp-chip-sep" aria-hidden="true" />
+            {chip(SUMMARY_SECTION)}
           </div>
 
           {sections.length === 0 ? (
@@ -243,11 +265,18 @@ export default function NotebookPage() {
               {sections.map((s) => (
                 <section key={s.id} className="nbp-section">
                   {s === firstNote && <div className="nbp-group">Sticky notes</div>}
+                  {s.kind !== 'sum' && (
                   <h2>
                     <Dot s={s} />
                     {s.label}
                     <span className="nbp-n">{s.items.length}</span>
                   </h2>
+                  )}
+                  {s.kind === 'sum' && (
+                    <div className="nbp-group nbp-group-row">
+                      Summaries <span className="nbp-n">{s.items.length}</span>
+                    </div>
+                  )}
                   <ul className="nbp-list">
                     {s.items.map((it) => (
                       <li key={it.v.id}>
@@ -260,6 +289,15 @@ export default function NotebookPage() {
                                 {it.v.comment}
                               </span>
                             )}
+                            <Meta it={it} />
+                          </button>
+                        ) : it.kind === 'sum' ? (
+                          <button className="nbp-entry nbp-sum" onClick={() => open(it)}>
+                            <span className="nbp-sum-top">
+                              <span className="nbp-note-head">{it.v.title}</span>
+                              <span className="nbp-sum-kind">{it.v.kind === 'concept' ? 'Concept' : 'Chapter'}</span>
+                            </span>
+                            <span className="nbp-text">{plain(it.v.content)}</span>
                             <Meta it={it} />
                           </button>
                         ) : (
@@ -283,6 +321,16 @@ export default function NotebookPage() {
 }
 
 function Meta({ it }: { it: Item }) {
+  if (it.kind === 'sum') {
+    const { start_page: a, end_page: b } = it.v
+    const pages = a == null ? null : b != null && b !== a ? `pp. ${a}–${b}` : `p. ${a}`
+    return (
+      <span className="nbp-meta">
+        <span className="nbp-book">{it.v.book_title}</span>
+        <span>{[pages, `Edited ${edited(it.v.updated_at)}`].filter(Boolean).join(' · ')}</span>
+      </span>
+    )
+  }
   return (
     <span className="nbp-meta">
       <span className="nbp-book">{it.v.book_title}</span>

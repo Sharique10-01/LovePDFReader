@@ -16,6 +16,9 @@ import { toggleBold, toggleBullets, toggleHeading, type TextState } from '../lib
 
 interface Props {
   documentId: string
+  /** Open this summary straight away, e.g. when coming from the Notebook page */
+  initialOpenId?: string | null
+  onOpened?: (s: Summary) => void
   toc: TocItem[] | null
   numPages: number
   currentPage: number
@@ -50,7 +53,7 @@ const snippet = (md: string) =>
 const written = (e: Entry) => !!e.row && e.row.content.trim() !== ''
 
 /** The user's chapter and concept summaries for this book (BRD 9, BR-8.6). */
-export default function SummariesPanel({ documentId, toc, numPages, currentPage, onGo, onClose, onToast }: Props) {
+export default function SummariesPanel({ documentId, initialOpenId, onOpened, toc, numPages, currentPage, onGo, onClose, onToast }: Props) {
   const [rows, setRows] = useState<Summary[] | null>(null)
   const [error, setError] = useState(false)
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -91,6 +94,18 @@ export default function SummariesPanel({ documentId, toc, numPages, currentPage,
     )
     return { chapters, concepts: own('concept') }
   }, [rows, toc, numPages])
+
+  // Coming from the Notebook page: open that summary once everything is loaded
+  const opened = useRef(false)
+  useEffect(() => {
+    if (opened.current || !initialOpenId || !rows || toc === null) return
+    opened.current = true
+    const row = rows.find((r) => r.id === initialOpenId)
+    if (!row) return
+    const tocCount = toc.filter((t) => t.page).length
+    setOpenKey(row.kind === 'chapter' && row.sort_order < tocCount ? `toc-${row.sort_order}` : row.id)
+    onOpened?.(row)
+  }, [initialOpenId, rows, toc, onOpened])
 
   const current = useMemo(() => {
     let found: Entry | null = null

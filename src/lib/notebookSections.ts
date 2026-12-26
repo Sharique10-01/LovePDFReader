@@ -2,7 +2,7 @@
 import { HIGHLIGHT_COLORS, type Highlight } from './highlightColors'
 import { NOTE_COLORS, type StickyNote } from './noteColors'
 
-export type SectionKind = 'hl' | 'note'
+export type SectionKind = 'hl' | 'note' | 'sum'
 
 export interface Section {
   /** e.g. "hl-red" or "note-orange" */
@@ -25,3 +25,6 @@ export const hlY = (h: Highlight) => h.rects[0]?.y ?? 0
 export const noteY = (n: StickyNote) => n.anchor.y
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/** The Notebook page's last section: the user's written summaries (BR-7.10). */
+export const SUMMARY_SECTION: Section = { id: 'summaries', kind: 'sum', label: 'Summaries', swatch: '#4f46e5' }

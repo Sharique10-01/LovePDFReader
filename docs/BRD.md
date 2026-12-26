@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.16 |
+| Version | 1.17 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -142,6 +142,11 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
   - Friendly messages when there are no highlights yet, or nothing matches the filters.
   - Searching sticky notes and summaries joins this search when those features arrive (Phases 3 and 4).
 - **BR-7.9 Sticky notes in the Notebook (Stage 3B):** the reader's Notebook panel and the Notebook page also list sticky notes, in their own sections Critical, New & Important and Do Not Forget, after the highlight sections. Each entry shows the header, the body (up to 3 lines) and the page. Section chips, book and chapter filters, sorting and search (header and body) work for notes as for highlights. Tapping a note opens the book at that page, unfolds the note, scrolls it into view, flashes it and shows its leader line (BR-7.4). Highlight and note sections share names (e.g. Critical), so note chips and sections are marked as notes with a square swatch under a "Sticky notes" heading. A note records the chapter it was placed in, like a highlight.
+- **BR-7.10 Summaries in the Notebook page (Stage 4B):** written summaries (not empty ones) appear in a **Summaries** section after the sticky notes, with their own chip and count.
+  - Each entry shows the title, "Chapter" or "Concept", the first lines of the summary as plain text, the book, the page range and when it was last edited.
+  - Search matches summary titles and text. The book filter applies; a chapter summary counts as being in its own chapter for the chapter filter, while concepts show only when no chapter is chosen. "By book and page" uses the first page (concepts last); "Newest first" uses the last edited date.
+  - Tapping one opens the book with the Summaries panel showing that summary, at its first page if it has one.
+  - The page header counts summaries too, e.g. "8 highlights, 3 notes and 2 summaries across 2 books".
 
 ## 9. Chapter summaries
 
@@ -239,7 +244,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | ✅ Done |
 | 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | ✅ Done |
 | 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | ✅ Done |
-| 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | Stage 4A built, awaiting your check |
+| 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | Stage 4A ✅ (pushed) · Stage 4B built, awaiting your check |
 | 5 | Ambient sounds and mood presets | Planned |
 | 6 | Phone and tablet polish, PWA install, final deploy | Planned |
 
@@ -266,3 +271,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.14 | 2026-12-26 | Phase 3 done and pushed. Sticky notes use a round dot pin, tilted so its needle shows, that can be dragged to a new point (BR-6.9, BR-6.11). Phase 4 split into stages 4A–4C; added BR-8.6 (Summaries panel). |
 | 1.15 | 2026-12-26 | The note's pin pierces the top-right corner of its tab or card; an open note's point is shown by a small dot at the end of the leader line, which can be dragged (BR-6.9–6.11). |
 | 1.16 | 2026-12-26 | Added BR-5.7a: tapping a highlight shows its text, colour, section and comment in the bar. Toolbar zoom moves into the Lighting panel below 1360 px wide to make room for the Summaries button. |
+| 1.17 | 2026-12-26 | Stage 4A done and pushed. Stage 4B started; added BR-7.10 (summaries on the Notebook page and in its search). |

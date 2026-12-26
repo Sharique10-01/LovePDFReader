@@ -54,4 +54,22 @@ export async function deleteSummary(id: string) {
   if (error) throw error
 }
 
+export interface NotebookSummary extends Summary {
+  book_title: string
+}
+
+/** Every summary the user has written, in every book, with the book's title (BR-7.10). */
+export async function listAllSummaries(): Promise<NotebookSummary[]> {
+  const { data, error } = await supabase
+    .from('chapter_summaries')
+    .select('*, documents(title)')
+    .neq('content', '')
+    .order('updated_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []).map((row) => {
+    const { documents, ...s } = row as Summary & { documents: { title: string } | null }
+    return { ...s, book_title: documents?.title ?? 'Untitled' }
+  })
+}
+
 export { edited } from './summaries-shared'

@@ -60,7 +60,9 @@ export default function ReaderPage() {
   const { profile } = useAuth()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const openedFromNotebook = useRef(searchParams.has('hl') || searchParams.has('note'))
+  const openedFromNotebook = useRef(searchParams.has('hl') || searchParams.has('note') || searchParams.has('summary'))
+  // Opened from the Notebook page on a summary (?summary=<id>): show it in the Summaries panel (BR-7.10)
+  const [summaryLink] = useState(() => searchParams.get('summary'))
   const { prefs, update, hasSaved } = usePreferences(profile?.id)
 
   const [doc, setDoc] = useState<DocumentRow | null>(null)
@@ -70,7 +72,7 @@ export default function ReaderPage() {
   const [page, setPage] = useState(1)
   const [pageInput, setPageInput] = useState('1')
   const [toc, setToc] = useState<TocItem[] | null>(null)
-  const [panel, setPanel] = useState<'toc' | 'notebook' | 'summaries' | 'settings' | null>(null)
+  const [panel, setPanel] = useState<'toc' | 'notebook' | 'summaries' | 'settings' | null>(() => (searchParams.has('summary') ? 'summaries' : null))
   // Phones open fit-to-width so text is as large as possible (DS-8)
   const [fit, setFit] = useState<Fit>(() => (window.innerWidth < PHONE_MAX ? 'width' : 'page'))
   const [customScale, setCustomScale] = useState(1)
@@ -1012,6 +1014,14 @@ export default function ReaderPage() {
         {panel === 'summaries' && id && (
           <SummariesPanel
             documentId={id}
+            initialOpenId={summaryLink}
+            onOpened={(s) => {
+              if (searchParams.has('summary')) setSearchParams({}, { replace: true })
+              if (s.start_page) {
+                restorePos.current = null
+                goTo(s.start_page)
+              }
+            }}
             toc={toc}
             numPages={numPages}
             currentPage={first}
