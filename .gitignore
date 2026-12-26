@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Design preview canvas source (published as an artifact)
+.design-preview/

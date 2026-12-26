@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthProvider'
+import Icon from '../components/Icon'
+import { MB, fmtMb, initials, timeAgo } from '../lib/format'
 
 interface AdminUserRow {
   id: string
@@ -14,10 +16,6 @@ interface AdminUserRow {
   created_at: string
   last_sign_in_at: string | null
 }
-
-const MB = 1048576
-const fmtMb = (bytes: number) => `${(bytes / MB).toFixed(bytes < 10 * MB ? 1 : 0)} MB`
-const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : 'Never')
 
 async function callAdmin(body: Record<string, unknown>): Promise<string | null> {
   const { error } = await supabase.functions.invoke('admin-users', { body })
@@ -36,8 +34,9 @@ async function callAdmin(body: Record<string, unknown>): Promise<string | null> 
 export default function AdminPage() {
   const { profile } = useAuth()
   const [users, setUsers] = useState<AdminUserRow[]>([])
-  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  const [message, setMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [showCreate, setShowCreate] = useState(false)
 
   const [email, setEmail] = useState('')
   const [fullName, setFullName] = useState('')
@@ -58,7 +57,7 @@ export default function AdminPage() {
     setBusy(true)
     setMessage(null)
     const err = await callAdmin(body)
-    setMessage(err ? { kind: 'error', text: err } : { kind: 'ok', text: okText })
+    setMessage(err ? { kind: 'error', text: err } : { kind: 'success', text: okText })
     setBusy(false)
     if (!err) await load()
     return !err
@@ -67,13 +66,14 @@ export default function AdminPage() {
   const onCreate = async (e: FormEvent) => {
     e.preventDefault()
     const ok = await run(
-      { action: 'create', email, fullName, password, storageLimitMb: limitMb },
+      { action: 'create', email: email.trim().toLowerCase(), fullName, password, storageLimitMb: limitMb },
       `User ${email} created. Share the email and temporary password with them.`,
     )
     if (ok) {
       setEmail('')
       setFullName('')
       setPassword('')
+      setShowCreate(false)
     }
   }
 
@@ -92,7 +92,7 @@ export default function AdminPage() {
     const n = Number(v)
     if (!v || !Number.isFinite(n) || n <= 0) return
     const { error } = await supabase.rpc('admin_set_storage_limit', { target: u.id, limit_mb: Math.round(n) })
-    setMessage(error ? { kind: 'error', text: error.message } : { kind: 'ok', text: `Limit updated for ${u.email}.` })
+    setMessage(error ? { kind: 'error', text: error.message } : { kind: 'success', text: `Limit updated for ${u.email}.` })
     load()
   }
 
@@ -104,87 +104,121 @@ export default function AdminPage() {
 
   return (
     <div className="page">
-      <h2>Admin: users</h2>
-
-      {message && <p className={message.kind === 'ok' ? 'success' : 'error'}>{message.text}</p>}
-
-      <form className="card create-user" onSubmit={onCreate}>
-        <h3>Create user</h3>
-        <div className="form-grid">
-          <label>
-            Email
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </label>
-          <label>
-            Name
-            <input value={fullName} onChange={(e) => setFullName(e.target.value)} />
-          </label>
-          <label>
-            Temporary password
-            <input value={password} minLength={8} onChange={(e) => setPassword(e.target.value)} required />
-          </label>
-          <label>
-            Storage limit (MB)
-            <input type="number" min={1} value={limitMb} onChange={(e) => setLimitMb(Number(e.target.value))} />
-          </label>
+      <div className="page-head">
+        <div>
+          <h1>Users</h1>
+          <p>Create accounts and manage who can read.</p>
         </div>
-        <button className="btn primary" disabled={busy}>
-          Create user
+        <button className="btn primary" onClick={() => setShowCreate(!showCreate)}>
+          <Icon name={showCreate ? 'close' : 'plus'} size={18} />
+          {showCreate ? 'Cancel' : 'New user'}
         </button>
-      </form>
+      </div>
 
-      <div className="card table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Storage</th>
-              <th>Last login</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((u) => {
-              const isMe = u.id === profile?.id
-              return (
-                <tr key={u.id}>
-                  <td>
-                    <strong>{u.full_name || '—'}</strong>
-                    <div className="muted small">{u.email}</div>
-                  </td>
-                  <td>{u.role}</td>
-                  <td>
-                    <span className={`pill ${u.status}`}>{u.status}</span>
-                  </td>
-                  <td>
-                    {fmtMb(u.storage_used_bytes)} / {fmtMb(u.storage_limit_bytes)}
-                  </td>
-                  <td className="small">{fmtDate(u.last_sign_in_at)}</td>
-                  <td className="actions">
-                    <button className="btn small" disabled={busy} onClick={() => resetPassword(u)}>
-                      Reset password
+      {message && (
+        <p className={`notice ${message.kind}`} role="status" style={{ margin: 0 }}>
+          {message.text}
+        </p>
+      )}
+
+      {showCreate && (
+        <form className="card create-user" onSubmit={onCreate}>
+          <h2>New user</h2>
+          <div className="form-grid">
+            <label className="field">
+              Email
+              <input
+                type="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </label>
+            <label className="field">
+              Name
+              <input value={fullName} onChange={(e) => setFullName(e.target.value)} />
+            </label>
+            <label className="field">
+              Temporary password
+              <input
+                value={password}
+                minLength={8}
+                autoCapitalize="none"
+                autoCorrect="off"
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </label>
+            <label className="field">
+              Storage limit (MB)
+              <input type="number" min={1} value={limitMb} onChange={(e) => setLimitMb(Number(e.target.value))} />
+            </label>
+          </div>
+          <div>
+            <button className="btn primary" disabled={busy}>
+              <Icon name="check" size={18} /> Create user
+            </button>
+          </div>
+        </form>
+      )}
+
+      <div className="card user-list">
+        <div className="list-head">
+          <h2>All users</h2>
+          <span className="muted small">{users.length}</span>
+        </div>
+        {users.map((u) => {
+          const isMe = u.id === profile?.id
+          const pct = Math.min(100, Math.round((u.storage_used_bytes / u.storage_limit_bytes) * 100))
+          const seen = timeAgo(u.last_sign_in_at)
+          return (
+            <div className="user-row" key={u.id}>
+              <div className="user-main">
+                <span className="avatar">{initials(u.full_name, u.email)}</span>
+                <div style={{ minWidth: 0 }}>
+                  <strong>
+                    {u.full_name || '—'} {isMe && <span className="muted small">(you)</span>}
+                  </strong>
+                  <span>{u.email}</span>
+                </div>
+              </div>
+              <div className="user-meta">
+                {u.role === 'admin' && <span className="pill role">Admin</span>}
+                <span className={`pill ${u.status}`}>{u.status === 'active' ? 'Active' : 'Disabled'}</span>
+                <div>
+                  <div className="meter" title={`${pct}% used`}>
+                    <div style={{ width: `${pct}%` }} />
+                  </div>
+                  <div style={{ marginTop: 4 }}>
+                    {fmtMb(u.storage_used_bytes)} of {fmtMb(u.storage_limit_bytes)}
+                  </div>
+                </div>
+                <span>{seen ? `Seen ${seen}` : 'Never signed in'}</span>
+              </div>
+              <div className="user-actions">
+                <button className="btn small" disabled={busy} onClick={() => resetPassword(u)}>
+                  <Icon name="key" size={15} /> Password
+                </button>
+                <button className="btn small" disabled={busy} onClick={() => changeLimit(u)}>
+                  <Icon name="database" size={15} /> Limit
+                </button>
+                {!isMe && (
+                  <>
+                    <button className="btn small" disabled={busy} onClick={() => toggleStatus(u)}>
+                      <Icon name={u.status === 'active' ? 'ban' : 'check'} size={15} />
+                      {u.status === 'active' ? 'Disable' : 'Enable'}
                     </button>
-                    <button className="btn small" disabled={busy} onClick={() => changeLimit(u)}>
-                      Limit
+                    <button className="btn small danger" disabled={busy} onClick={() => deleteUser(u)}>
+                      <Icon name="trash" size={15} /> Delete
                     </button>
-                    {!isMe && (
-                      <>
-                        <button className="btn small" disabled={busy} onClick={() => toggleStatus(u)}>
-                          {u.status === 'active' ? 'Disable' : 'Enable'}
-                        </button>
-                        <button className="btn small danger" disabled={busy} onClick={() => deleteUser(u)}>
-                          Delete
-                        </button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+                  </>
+                )}
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -145,6 +145,20 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **NFR-4 Responsiveness:** usable from 360 px wide phones up to desktop.
 - **NFR-5 Data safety:** annotations auto-save; no "save" button is needed.
 
+## 12a. Visual design ("Quiet Shelf", approved 2026-12-26)
+
+Reference: the approved design preview (claude.ai artifact *LovePDFReader UI preview: clean and modern*).
+
+- **DS-1 Style:** clean and modern. White surfaces on a cool light-grey background, generous spacing, rounded corners (8–16 px), soft shadows. No emoji in the interface; simple line icons.
+- **DS-2 Colours:** background `#F7F7F8`, surface `#FFFFFF`, text `#18181B`, secondary text `#52525B` / `#71717A`, borders `#E4E4E7`, one accent **indigo `#4F46E5`** (hover `#4338CA`, soft `#EEF2FF`). The highlighter and sticky-note colours (BRD 6, 7) are used only for annotations.
+- **DS-3 Type:** Inter for the interface; a book serif (Source Serif 4) for reading-related text such as page previews.
+- **DS-4 Desktop navigation:** top bar with logo, tabs (Library, Notebook once Phase 2 ships, Admin for the admin), and an account menu with sign out.
+- **DS-5 Phone navigation:** compact top bar plus a bottom tab bar (Library, Notebook once Phase 2 ships, Admin for the admin, Account).
+- **DS-6 Sign in:** large fields, a show/hide password button, no auto-capitalisation on the email field.
+- **DS-7 Library:** a "Continue reading" card for the most recent book (cover, chapter/page, progress, Resume); a cover grid with thin progress bars; sort by Recent / Title / Progress; Upload button; storage used.
+- **DS-8 Reader:** clean toolbar (back, title and chapter, page box, Single/Double switch, Contents, Lighting, Pause); lighting panel with visual swatches; floating Prev/Next; progress strip. On phones the page **fits the screen width by default**, with round Prev/Next buttons and a bottom bar showing "Page X of Y · %".
+- **DS-9 Touch:** every tap target is at least 44 px.
+
 ## 13. Out of scope for v1 (possible later)
 
 - AI chapter summaries
@@ -190,6 +204,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 |---|---|---|
 | 0 | Repo, app scaffold, Supabase setup, login, Admin creates users | ✅ Done |
 | 1 | Library and upload, reader (single/double page), themes, resume and Pause, first deploy | In progress |
+| 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | Stage 1 in progress |
 | 2 | Highlighters and notebook with jump-to-highlight | Planned |
 | 3 | Sticky notes (pin, fold, leader line, open from notebook) | Planned |
 | 4 | Chapter summaries, search, export | Planned |
@@ -205,3 +220,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.0 | 2026-12-20 | Initial BRD from brainstorming sessions. |
 | 1.1 | 2026-12-20 | Phase 0 done. Clarified double-page layout (cover alone, then pairs), library sort order, and that cover thumbnails are stored with each document. Phase 1 started. |
 | 1.2 | 2026-12-20 | Added BR-4.5a: floating Previous/Next buttons at the bottom-left and bottom-right of the reading area. |
+| 1.3 | 2026-12-26 | Approved the Quiet Shelf visual design (new section 12a). Added phase 1R, a 3-stage UI redesign; phone reader fits page width by default (DS-8). |

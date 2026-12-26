@@ -1,10 +1,13 @@
-import type { ReactNode } from 'react'
-import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
 import { isConfigured } from './lib/supabase'
+import Icon, { LogoMark } from './components/Icon'
+import { initials } from './lib/format'
 import LoginPage from './pages/LoginPage'
 import LibraryPage from './pages/LibraryPage'
 import AdminPage from './pages/AdminPage'
+import AccountPage from './pages/AccountPage'
 import ReaderPage from './reader/ReaderPage'
 
 function RequireAuth({ adminOnly = false, children }: { adminOnly?: boolean; children: ReactNode }) {
@@ -15,28 +18,89 @@ function RequireAuth({ adminOnly = false, children }: { adminOnly?: boolean; chi
   return <>{children}</>
 }
 
-function Shell() {
+function AccountMenu() {
   const { profile, signOut } = useAuth()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const location = useLocation()
+
+  useEffect(() => setOpen(false), [location.pathname])
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className="account" ref={ref}>
+      <button className="avatar" aria-label="Account menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {initials(profile?.full_name, profile?.email)}
+      </button>
+      {open && (
+        <div className="menu" role="menu">
+          <div className="menu-head">
+            <strong>{profile?.full_name || 'Reader'}</strong>
+            <span>{profile?.email}</span>
+          </div>
+          <button role="menuitem" onClick={signOut}>
+            <Icon name="logout" size={18} /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Shell() {
+  const { profile } = useAuth()
+  const isAdmin = profile?.role === 'admin'
   return (
     <div className="shell">
       <header className="topbar">
-        <span className="brand">LovePDFReader</span>
-        <nav>
-          <NavLink to="/" end>
-            Library
-          </NavLink>
-          {profile?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
-        </nav>
-        <div className="user">
-          <span className="muted small">{profile?.full_name || profile?.email}</span>
-          <button className="btn small" onClick={signOut}>
-            Sign out
-          </button>
+        <div className="topbar-inner">
+          <Link to="/" className="brand-link">
+            <LogoMark size={32} />
+            <span className="wordmark">LovePDFReader</span>
+          </Link>
+          <nav className="top-tabs" aria-label="Main">
+            <NavLink to="/" end>
+              Library
+            </NavLink>
+            {isAdmin && <NavLink to="/admin">Admin</NavLink>}
+          </nav>
+          <AccountMenu />
         </div>
       </header>
+
       <main>
         <Outlet />
       </main>
+
+      {/* Phone bottom tab bar (DS-5) */}
+      <nav className="tabbar" aria-label="Main">
+        <NavLink to="/" end>
+          <Icon name="book" size={24} />
+          Library
+        </NavLink>
+        {isAdmin && (
+          <NavLink to="/admin">
+            <Icon name="shield" size={24} />
+            Admin
+          </NavLink>
+        )}
+        <NavLink to="/account">
+          <Icon name="user" size={24} />
+          Account
+        </NavLink>
+      </nav>
     </div>
   )
 }
@@ -44,10 +108,13 @@ function Shell() {
 function NotConfigured() {
   return (
     <div className="login-screen">
-      <div className="card login-card">
-        <h1 className="brand">LovePDFReader</h1>
-        <p className="error">Supabase is not configured.</p>
-        <p className="muted small">
+      <div className="login-card">
+        <div className="login-hero">
+          <LogoMark size={56} />
+          <h1>LovePDFReader</h1>
+          <p className="error">Supabase is not configured.</p>
+        </div>
+        <p className="login-foot">
           Copy <code>.env.example</code> to <code>.env</code>, fill in your project URL and publishable key, then restart{' '}
           <code>npm run dev</code>.
         </p>
@@ -79,6 +146,7 @@ export default function App() {
             }
           >
             <Route index element={<LibraryPage />} />
+            <Route path="account" element={<AccountPage />} />
             <Route
               path="admin"
               element={
