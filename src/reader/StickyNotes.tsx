@@ -89,7 +89,7 @@ export default function StickyNotes({ notes, pageW, pageH, editingId, flashId, .
               <NoteCard key={n.id === editingId ? 'edit' : 'view'} note={n} pageW={pageW} pageH={pageH} editing={n.id === editingId} {...h} />
             ) : (
               <button
-                className={`note-tab note-${n.color} ${ax > pageW - 150 ? 'left' : ''}`}
+                className={`note-tab note-${n.color} ${ax < 150 ? 'right' : ''}`}
                 style={{ left: ax, top: ay }}
                 onClick={(e) => {
                   stop(e)
@@ -100,11 +100,14 @@ export default function StickyNotes({ notes, pageW, pageH, editingId, flashId, .
                 {n.header || n.body || 'Note'}
               </button>
             )}
+            {/* Folded: the pin itself marks the point. Open: the pin is on the card and a dot marks the point. */}
             <button
-              className={`note-pin ${pinDrag?.id === n.id ? 'dragging' : ''}`}
+              className={`${open ? 'note-point' : 'note-pin'} note-${n.color} ${pinDrag?.id === n.id ? 'dragging' : ''}`}
               style={{ left: ax, top: ay }}
-              title="Tap to open · drag to move the pin"
-              aria-label={`${noteColorLabel(n.color)} note${n.header ? `: ${n.header}` : ''}`}
+              title={open ? 'Drag to move the point' : 'Tap to open · drag to move the pin'}
+              aria-label={
+                open ? "Move the note's point" : `${noteColorLabel(n.color)} note${n.header ? `: ${n.header}` : ''}`
+              }
               onPointerDown={(e) => pinDown(e, orig)}
               onPointerMove={(e) => pinMove(e, orig)}
               onPointerUp={(e) => pinUp(e, orig)}
@@ -115,7 +118,7 @@ export default function StickyNotes({ notes, pageW, pageH, editingId, flashId, .
                 if (e.detail === 0 && !busy(n) && n.folded && n.id !== editingId) h.onOpen(n)
               }}
             >
-              <DotPin color={n.color} size={PIN_SIZE} />
+              {!open && <DotPin color={n.color} size={PIN_SIZE} />}
             </button>
           </div>
         )
@@ -194,9 +197,12 @@ function NoteCard({
       {showLine && (
         <svg className="note-line" width={pageW} height={pageH} aria-hidden="true">
           <line x1={lx} y1={ly} x2={ax} y2={ay} className={`stroke-${color}`} />
-          <circle cx={lx} cy={ly} r="2.5" className={`fill-${color}`} />
         </svg>
       )}
+      {/* The pin pierces the card's top-right corner (BR-6.10) */}
+      <span className="note-pin on-card" style={{ left: left + w - 15, top: top + 10 }} aria-hidden="true">
+        <DotPin color={color} size={PIN_SIZE} />
+      </span>
       <div
         ref={ref}
         className={`note-card note-${color} ${drag ? 'dragging' : ''} ${editing ? 'editing' : ''}`}

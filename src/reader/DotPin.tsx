@@ -6,10 +6,7 @@ const DOT_COLORS: Record<NoteColor, { head: string; rim: string; light: string }
   yellow: { head: '#facc15', rim: '#a16207', light: '#fef9c3' },
 }
 
-/** In the 28×28 drawing the needle's tip is here, so callers can put it on the note's point. */
-export const DOT_TIP = { x: 4, y: 24 }
-
-/** A round-headed pin, tilted so its needle shows, stuck into the page at its point (BR-6.9). */
+/** A round-headed pin (needle tip at 4,24 in the 28×28 drawing; reader.css puts that on the point), tilted so its needle shows, stuck into the page at its point (BR-6.9). */
 export default function DotPin({ color, size = 28 }: { color: NoteColor; size?: number }) {
   const c = DOT_COLORS[color]
   const id = `dot-${color}`

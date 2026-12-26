@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -110,9 +110,9 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-6.6** Users can unfold, edit, move, recolor and delete notes.
 - **BR-6.7 Placing a note (Stage 3A):** a **Note** button in the reader toolbar turns on note mode (the button stays highlighted and a hint says "Tap the page where the note belongs"). The next tap on a page places the pin there and opens an empty note; note mode then switches off. Esc or tapping the Note button again cancels.
 - **BR-6.8 The open note:** a small card on the page, beside the pin (or below or above it when the page is too narrow), with the three colour buttons, a header field, a body field, and Save, Cancel and Delete. On phones the card fits within the page width. Saving with an empty header and body is not allowed. Cancelling a brand-new note removes it.
-- **BR-6.9 Folded note:** a **dot pin** in the note's colour: a round head tilted up and to the right with its needle showing, the needle's tip on the exact point, with a small coloured tab next to it showing the start of the header. Tapping the pin or the tab unfolds the note; a Fold button folds it again. Whether a note is folded is saved, so it looks the same on every device.
-- **BR-6.10 Leader line:** while a note is open, a thin line in the note's colour runs from the card to the pin.
-- **BR-6.11 Moving:** an open note is moved by dragging its top strip, and the **pin can be dragged** to a new point (folded or open; the tab, card and leader line follow). Both new places are saved and stay within the page. A short tap on the pin still opens a folded note.
+- **BR-6.9 Folded note:** a **dot pin** in the note's colour (a round head tilted up and to the right, its needle showing) **pierces the top-right corner** of a small coloured tab showing the start of the header; the needle's tip is on the exact point. Tapping the pin or the tab unfolds the note; a Fold button folds it again. Whether a note is folded is saved, so it looks the same on every device.
+- **BR-6.10 Leader line:** while a note is open, its pin pierces the **top-right corner of the card**, and a thin line in the note's colour runs from the card to a small dot marking the exact point.
+- **BR-6.11 Moving:** an open note is moved by dragging its top strip, and the point can be dragged to a new place: the pin of a folded note, or the point's dot of an open one (the tab, card and leader line follow). Both new places are saved and stay within the page. A short tap on the pin still opens a folded note.
 - **BR-6.12** Notes save to the account. If saving a change fails, the user sees a message and the change is undone; if saving a new note fails, it stays open with what was typed so Save can be pressed again. Deleting shows "Note deleted" with Undo.
 
 ## 8. Notebook (study view)
@@ -151,7 +151,7 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-8.5** Basic text formatting: headings, bold, bullet lists.
 - **BR-8.6 Summaries panel (Stage 4A):** a **Summaries** button in the reader toolbar opens a panel (a bottom sheet on phones), one at a time with the other panels:
   - Lists the book's chapters from its table of contents (top level), each marked "Not written" until it has a summary, plus the user's own concepts and any chapters they added. Books with no contents start with an empty list and an "Add" button.
-  - "Add chapter or concept" asks for a name and the kind. Chapters and concepts can be renamed and removed (removing asks first).
+  - "Add chapter or concept" asks for a name and the kind. Chapters and concepts can be renamed and removed (removing asks first). Removing a chapter that comes from the contents only clears its summary; it stays in the list as "Not written".
   - Tapping one opens its editor: title, optional page range (from–to, pre-filled for contents chapters), and the summary text with a small toolbar for **Heading**, **Bold** and **Bullet list**. The text is stored as simple Markdown and shown formatted when not editing.
   - Saves automatically a moment after typing stops, and when leaving the editor; shows "Saved" or "Couldn't save, retrying". Each summary shows when it was last edited.
   - The current chapter (where the reader is) is marked, and "Go to page" jumps to a summary's first page.
@@ -263,3 +263,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.12 | 2026-12-26 | Phase 2 done and pushed. Phase 3 split into stages 3A and 3B; added BR-6.7–6.12 (placing, editing, folding, leader line, moving and saving notes) and BR-7.9 (notes in the Notebook). |
 | 1.13 | 2026-12-26 | Stage 3A done and pushed. Stage 3B started; BR-7.9 detailed (note sections marked as notes, flash on open); sticky notes gain a chapter (migration 0004). |
 | 1.14 | 2026-12-26 | Phase 3 done and pushed. Sticky notes use a round dot pin, tilted so its needle shows, that can be dragged to a new point (BR-6.9, BR-6.11). Phase 4 split into stages 4A–4C; added BR-8.6 (Summaries panel). |
+| 1.15 | 2026-12-26 | The note's pin pierces the top-right corner of its tab or card; an open note's point is shown by a small dot at the end of the leader line, which can be dragged (BR-6.9–6.11). |
