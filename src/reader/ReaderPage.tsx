@@ -26,6 +26,7 @@ import './reader.css'
 type Fit = 'page' | 'width' | 'custom'
 const GAP = 4 // px between pages in a spread (the "book spine")
 const PHONE_MAX = 700 // below this width: phone layout (DS-8)
+const MODE_CHOSEN_KEY = 'lpr.pageModeChosen'
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const isDraft = (n: StickyNote) => n.id.startsWith('draft-')
@@ -65,7 +66,15 @@ export default function ReaderPage() {
   const openedFromNotebook = useRef(searchParams.has('hl') || searchParams.has('note') || searchParams.has('summary'))
   // Opened from the Notebook page on a summary (?summary=<id>): show it in the Summaries panel (BR-7.10)
   const [summaryLink] = useState(() => searchParams.get('summary'))
-  const { prefs, update, hasSaved, loaded: prefsLoaded } = usePreferences(profile?.id)
+  const { prefs, update, loaded: prefsLoaded } = usePreferences(profile?.id)
+  // BR-4.3: the device's default page mode holds until Single or Double is tapped on this device.
+  // Saving any other preference also saves page_mode, so a saved row alone doesn't mean the user chose it.
+  const [modeChosen, setModeChosen] = useState(() => localStorage.getItem(MODE_CHOSEN_KEY) === '1')
+  const choosePageMode = (m: PageMode) => {
+    localStorage.setItem(MODE_CHOSEN_KEY, '1')
+    setModeChosen(true)
+    update({ page_mode: m })
+  }
 
   const [doc, setDoc] = useState<DocumentRow | null>(null)
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
@@ -154,11 +163,13 @@ export default function ReaderPage() {
 
   // ---------- Page mode (BR-4.1–4.3) ----------
   const isPhone = winW < PHONE_MAX
+  // Upright tablets: Full window moves into the Lighting panel, as on phones, so the toolbar fits (BR-2.4)
+  const fullInPanel = winW < 900
   const compactBar = winW < 1360 // tablets and small laptops: zoom moves from the toolbar into the Lighting panel
   const canDouble = !isPhone
   const pad = isPhone ? 8 : 24
   const padBottom = isPhone ? 84 : 80 // room under the pages for the floating Prev/Next buttons
-  const preferredMode: PageMode = hasSaved
+  const preferredMode: PageMode = modeChosen
     ? prefs.page_mode
     : winW >= 1000 && window.innerWidth > window.innerHeight
       ? 'double'
@@ -878,14 +889,14 @@ export default function ReaderPage() {
                 <button
                   className={mode === 'single' ? 'on' : ''}
                   aria-pressed={mode === 'single'}
-                  onClick={() => update({ page_mode: 'single' })}
+                  onClick={() => choosePageMode('single')}
                 >
                   Single
                 </button>
                 <button
                   className={mode === 'double' ? 'on' : ''}
                   aria-pressed={mode === 'double'}
-                  onClick={() => update({ page_mode: 'double' })}
+                  onClick={() => choosePageMode('double')}
                 >
                   Double
                 </button>
@@ -947,7 +958,7 @@ export default function ReaderPage() {
           >
             <Icon name="sun" size={20} />
           </button>
-          {!isPhone && (
+          {!fullInPanel && (
             <button
               className="r-icon"
               title="Full window (F)"
@@ -1138,9 +1149,9 @@ export default function ReaderPage() {
             onFit={(f) => setFit(f)}
             onTheme={(t) => update({ theme: t })}
             onCustom={(c) => update({ custom_theme: c })}
-            onPageMode={(m) => update({ page_mode: m })}
+            onPageMode={choosePageMode}
             onClose={() => setPanel(null)}
-            onFull={isPhone ? toggleFull : undefined}
+            onFull={fullInPanel ? toggleFull : undefined}
           />
         )}
       </div>

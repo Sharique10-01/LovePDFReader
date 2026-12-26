@@ -37,8 +37,11 @@
   -webkit-backdrop-filter: blur(12px);
   z-index: 5;
 }
-.bar-left, .bar-right { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
-.bar-right { justify-content: flex-end; gap: 6px; }
+.bar-left, .bar-right { display: flex; align-items: center; gap: 4px; }
+/* The title gives way; the buttons never shrink, so nothing overlaps (BR-2.4).
+   Both sides share the spare room, which keeps the page box near the middle. */
+.bar-left { flex: 1 1 0; min-width: 40px; }
+.bar-right { flex: 1 0 auto; justify-content: flex-end; gap: 6px; }
 .bar-center { display: flex; align-items: center; gap: 4px; flex: none; }
 .reader-heading { min-width: 0; padding-left: 2px; }
 .reader-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -383,7 +386,7 @@
 
 .reader.is-phone.hl-open .float-nav { opacity: 0; pointer-events: none; }
 /* Phones: pinned above the bottom bar, away from the phone's own selection menu (BR-5.6) */
-.hl-bar.phone { left: 8px; right: 8px; bottom: calc(70px + env(safe-area-inset-bottom)); }
+.hl-bar.phone { left: 8px; right: 8px; bottom: max(calc(70px + env(safe-area-inset-bottom)), calc(var(--kb, 0px) + 8px)); }
 .hl-bar.phone .hl-colors { flex: 1; min-width: 0; }
 .hl-bar.phone .hl-color { flex: 1; min-width: 0; padding: 6px 2px; }
 .hl-bar.phone .hl-label { white-space: normal; text-align: center; font-size: 10.5px; }
@@ -787,10 +790,11 @@
     left: 0;
     right: 0;
     top: auto;
-    bottom: 0;
+    /* Above the on-screen keyboard when it is open (BR-2.4, src/lib/keyboard.ts) */
+    bottom: var(--kb, 0px);
     width: 100%;
     max-width: none;
-    max-height: 78vh;
+    max-height: min(78vh, calc(var(--vvh, 100vh) - 24px));
     border: none;
     border-radius: 20px 20px 0 0;
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
@@ -803,4 +807,26 @@
   .sheet-handle { display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line-strong); margin: 8px auto 0; flex: none; }
   .panel-head { padding-top: 6px; }
   .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Upright tablets: tighter toolbar spacing so every button fits (BR-2.4) */
+@media (min-width: 700px) and (max-width: 899px) {
+  .reader-bar { gap: 8px; padding-left: 8px; padding-right: 8px; }
+  .bar-right { gap: 2px; }
+}
+@media (min-width: 700px) and (max-width: 759px) {
+  .pause-btn { width: 40px; padding: 0; justify-content: center; }
+  .pause-label { display: none; }
+}
+/* Small phones */
+@media (max-width: 379px) {
+  .reader-bar .r-icon, .reader-bar .pause-btn { width: 42px; }
+}
+
+/* ---------- Touch screens (BR-2.4) ---------- */
+@media (pointer: coarse) {
+  .r-segmented button { height: 40px; }
+  .p-segmented button { height: 40px; }
+  .page-box input { height: 40px; }
+  .foot-page { padding: 12px 4px; margin: -12px 0; }
 }

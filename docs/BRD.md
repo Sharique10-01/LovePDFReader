@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.22 |
+| Version | 1.24 |
 | Status | Approved for build |
 | Last updated | 2026-12-26 |
 
@@ -31,6 +31,23 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-2.1** One responsive web app for laptop, tablet and phone.
 - **BR-2.2** Installable on devices as a PWA (Progressive Web App).
 - **BR-2.3** Hosted online. Data syncs across all of a user's devices.
+- **BR-2.4 Phone and tablet polish (Stage 6A):** every screen (sign-in, library, reader with each panel, summary editor, Notebook page, account, admin) is checked on a small phone (360 × 640), a large phone (390 × 844), a tablet upright (768 × 1024), a tablet sideways (1024 × 768 and 1180 × 820) and a laptop. On each:
+  - nothing runs off the side or needs sideways scrolling;
+  - buttons are big enough to tap (about 40 px or more on touch screens; a mouse can keep the smaller sizes);
+  - panels shown as bottom sheets on phones fit the screen and stay clear of the notch and the home bar;
+  - the on-screen keyboard does not hide the field being typed in: bottom sheets and the highlight bar move up above it;
+  - turning the device keeps the reading position, and a tablet held sideways starts in double page (BR-4.3).
+  - the reader toolbar fits on one line without overlapping: the buttons always keep their full size and the book title gives way (shortened with "…"). On a tablet held upright (narrower than 900 px), Full window moves into the Lighting panel, as on phones (BR-4.18). (Fixed in Stage 6A: on tablets and some laptop widths the buttons slid over the page number.)
+- **BR-2.5 Installable app (Stage 6B):** the app can be added to the home screen or desktop and opens in its own window, without the browser bar:
+  - an app name, icons (including a maskable icon and an Apple touch icon), theme colour, and it opens to the library;
+  - the app's own files are kept on the device, so it starts quickly and opens without internet. Books, notes and sign-in still need the internet; offline, the app says "You're offline" instead of showing a blank page;
+  - when a new version is deployed, the app shows "A new version is ready" with a **Reload** button, rather than reloading by itself in the middle of reading;
+  - the Account page has an **Install app** option: on Chrome and Edge it uses the browser's install prompt; on iPhone and iPad, which have no prompt, it shows how (Share, then Add to Home Screen).
+- **BR-2.6 Final deploy (Stage 6C):** production checks before version 1.0:
+  - Vercel settings and Supabase sign-in settings (site URL, redirect URLs) point to the live address, and every database migration has been run;
+  - basic security headers (no framing by other sites, no content-type guessing, a strict referrer policy);
+  - the PDF viewer code loads only when a book is opened, so the library loads faster;
+  - a final check of the live site on a phone and a laptop.
 
 ## 4. Library and PDFs
 
@@ -46,7 +63,7 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 ### 5.1 Page modes
 - **BR-4.1** Single page mode.
 - **BR-4.2** Double page (book spread) mode, laid out like a printed book: page 1 (cover) alone, then 2–3, 4–5, and so on.
-- **BR-4.3** On phones, single page mode only. On tablets, double page is the default in landscape.
+- **BR-4.3** On phones, single page mode only. On tablets, double page is the default in landscape. The device's default applies until the user taps **Single** or **Double** on that device; changing a theme or a sound does not count as choosing a page mode. (Fixed in Stage 6A: before, any preference change locked the page mode to Single.)
 - **BR-4.4** Zoom in, zoom out, fit width, fit page.
 - **BR-4.5** Navigation: next/previous page, go to page number, table of contents (from the PDF outline when present), swipe on touch devices, arrow keys on laptop.
 - **BR-4.5a** Floating **Previous** (bottom-left) and **Next** (bottom-right) buttons stay on screen over the page at all times, so the reader never has to scroll back up to turn the page. Moving to a new page starts it at the top.
@@ -225,6 +242,7 @@ Reference: the approved design preview (claude.ai artifact *LovePDFReader UI pre
 - Sharing PDFs or notes between users
 - Native app-store apps or a desktop .exe
 - Reading stats dashboard (data is collected from v1, UI comes later)
+- Reading books without internet (the app opens offline, but books and notes need a connection)
 
 ## 14. Technical architecture
 
@@ -235,7 +253,7 @@ Reference: the approved design preview (claude.ai artifact *LovePDFReader UI pre
 | Backend: auth, database, storage | Supabase (Postgres, Auth, Storage, Edge Functions) |
 | Admin operations | Supabase Edge Function using the service key server-side |
 | Hosting | Vercel (auto-deploy from GitHub) |
-| Audio | Howler.js |
+| Audio | Web Audio, sounds generated in the browser (BR-4.19) |
 | PWA | vite-plugin-pwa |
 
 **Known limits:** Supabase Free gives 500 MB database and 1 GB file storage, and pauses after about 7 days of inactivity (the first load after a pause is slow).
@@ -266,8 +284,8 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | ✅ Done |
 | 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | ✅ Done (pushed) |
 | R2 | Reading extras: full window mode (BR-4.18) | ✅ Done (pushed) |
-| 5 | Ambient sounds and mood presets, in 2 stages:<br>**Stage 5A:** sound engine and Sounds panel (seven generated sounds, per-sound and master volume, fades, stop on Pause and on leaving, mix remembered) (BR-4.19 to 4.21)<br>**Stage 5B:** mood presets that set sounds and theme together (BR-4.22) | Stage 5A ✅ pushed · Stage 5B built, awaiting your check |
-| 6 | Phone and tablet polish, PWA install, final deploy | Planned |
+| 5 | Ambient sounds and mood presets, in 2 stages:<br>**Stage 5A:** sound engine and Sounds panel (seven generated sounds, per-sound and master volume, fades, stop on Pause and on leaving, mix remembered) (BR-4.19 to 4.21)<br>**Stage 5B:** mood presets that set sounds and theme together (BR-4.22) | ✅ Done (pushed) |
+| 6 | Phone and tablet polish, PWA install, final deploy, in 3 stages:<br>**Stage 6A:** phone and tablet polish on every screen (BR-2.4)<br>**Stage 6B:** installable app: icons, offline start, update prompt, Install app option (BR-2.5)<br>**Stage 6C:** final deploy checks, security headers, lighter first load, version 1.0 (BR-2.6) | Stage 6A built, awaiting your check |
 
 ---
 
@@ -298,3 +316,5 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.20 | 2026-12-26 | Removed the page-turn animation (BR-4.10) at the user's request; Stage R2 is now full window mode only. |
 | 1.21 | 2026-12-26 | Phase 4 and R2 pushed. Full window renumbered BR-4.18 (BR-4.10/4.11 are themes). Phase 5 planned in 2 stages: BR-4.19 (generated sounds), BR-4.20 (Sounds panel), BR-4.21 (when sounds stop, remembered mix), BR-4.22 (mood presets). |
 | 1.22 | 2026-12-26 | Stage 5A pushed. Stage 5B started: BR-4.22 clarified (Seaside wind comes from a quiet Forest; a preset replaces the sounds that were on; master volume keeps the preset; a remembered preset waits for Play). |
+| 1.23 | 2026-12-26 | Phase 5 pushed. Phase 6 planned in 3 stages: BR-2.4 (phone and tablet polish), BR-2.5 (installable app), BR-2.6 (final deploy). Offline reading of books added to out of scope. Audio in the architecture table corrected to Web Audio. |
+| 1.24 | 2026-12-26 | Stage 6A findings: BR-4.3 page-mode default fixed (a theme or sound change no longer locks Single page); BR-2.4 detail on keyboard and touch tap sizes; reader toolbar overlap fixed (the buttons keep their size and the title gives way). |

@@ -265,3 +265,15 @@ a { color: var(--accent); }
 .export-hint { margin: 0; padding: 10px 12px; font-size: 13.5px; color: var(--ink-2); }
 .export-menu.compact .export-btn { height: 32px; padding: 0 10px; font-size: 13px; }
 .nbp-message { background: var(--surface-2); color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* ---------- Touch screens (BR-2.4) ---------- */
+/* Fingers need bigger targets than a mouse pointer: about 40 px. Layout stays the same. */
+@media (pointer: coarse) {
+  .btn.small { height: 40px; padding: 0 12px; }
+  .export-menu.compact .export-btn { height: 40px; }
+  .top-tabs a { padding-top: 11px; padding-bottom: 11px; }
+  /* Under 16 px, iPhones zoom into a field when it is tapped */
+  input:not([type='range']):not([type='color']):not([type='checkbox']):not([type='radio']),
+  textarea,
+  select { font-size: max(16px, 1em); }
+}
