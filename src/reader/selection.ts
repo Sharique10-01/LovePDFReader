@@ -113,7 +113,7 @@ export function highlightBox(root: HTMLElement, h: Highlight): Box | null {
   }
 }
 
-/** Where a commented highlight's pin goes: needle tip at the end of its first line. */
+/** Where a highlight's pin goes: needle tip at the end of its first line. */
 export function pinAnchor(h: Highlight) {
   const r = h.rects[0]
   return { x: r.x + r.w, y: r.y + r.h * 0.35 }
@@ -131,7 +131,7 @@ export function hitHighlight(pageEl: HTMLElement, clientX: number, clientY: numb
   for (let i = list.length - 1; i >= 0; i--) {
     const h = list[i]
     if (h.page !== page) continue
-    if (h.comment && h.rects.length) {
+    if (h.rects.length) {
       // The pin sits up and to the right of its tip; give it a generous touch area
       const a = pinAnchor(h)
       const px = (clientX - pr.left) - a.x * pr.width

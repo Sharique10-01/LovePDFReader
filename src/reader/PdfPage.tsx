@@ -101,7 +101,7 @@ export default function PdfPage({ pdf, pageNumber, scale, theme, baseWidth, base
             )),
           )}
           {highlights
-            .filter((h) => h.comment && h.rects.length)
+            .filter((h) => h.rects.length)
             .map((h) => {
               const a = pinAnchor(h)
               return (
