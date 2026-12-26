@@ -658,6 +658,7 @@ export default function ReaderPage() {
       changeNote(n, { color })
     },
     onMove: (n, pos) => (isDraft(n) ? patchLocal(n.id, { note_pos: pos }) : changeNote(n, { note_pos: pos })),
+    onMovePin: (n, anchor) => (isDraft(n) ? patchLocal(n.id, { anchor }) : changeNote(n, { anchor })),
     onCancel: (n) => {
       setEditingNoteId(null)
       if (isDraft(n)) setNotes((list) => list.filter((x) => x.id !== n.id))

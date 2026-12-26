@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -110,9 +110,9 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-6.6** Users can unfold, edit, move, recolor and delete notes.
 - **BR-6.7 Placing a note (Stage 3A):** a **Note** button in the reader toolbar turns on note mode (the button stays highlighted and a hint says "Tap the page where the note belongs"). The next tap on a page places the pin there and opens an empty note; note mode then switches off. Esc or tapping the Note button again cancels.
 - **BR-6.8 The open note:** a small card on the page, beside the pin (or below or above it when the page is too narrow), with the three colour buttons, a header field, a body field, and Save, Cancel and Delete. On phones the card fits within the page width. Saving with an empty header and body is not allowed. Cancelling a brand-new note removes it.
-- **BR-6.9 Folded note:** a pushpin in the note's colour at the exact point, with a small coloured tab next to it showing the start of the header. Tapping the pin or the tab unfolds the note; a Fold button folds it again. Whether a note is folded is saved, so it looks the same on every device.
+- **BR-6.9 Folded note:** a **dot pin** in the note's colour: a round head tilted up and to the right with its needle showing, the needle's tip on the exact point, with a small coloured tab next to it showing the start of the header. Tapping the pin or the tab unfolds the note; a Fold button folds it again. Whether a note is folded is saved, so it looks the same on every device.
 - **BR-6.10 Leader line:** while a note is open, a thin line in the note's colour runs from the card to the pin.
-- **BR-6.11 Moving:** an open note is moved by dragging its top strip; the new place is saved and stays within the page. The pin stays at its point.
+- **BR-6.11 Moving:** an open note is moved by dragging its top strip, and the **pin can be dragged** to a new point (folded or open; the tab, card and leader line follow). Both new places are saved and stay within the page. A short tap on the pin still opens a folded note.
 - **BR-6.12** Notes save to the account. If saving a change fails, the user sees a message and the change is undone; if saving a new note fails, it stays open with what was typed so Save can be pressed again. Deleting shows "Note deleted" with Undo.
 
 ## 8. Notebook (study view)
@@ -149,6 +149,12 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-8.3** The chapter list is pre-filled from the PDF's table of contents when available. Users can add, rename and remove chapters or concepts.
 - **BR-8.4** Each summary records its page range (optional) and last edited date.
 - **BR-8.5** Basic text formatting: headings, bold, bullet lists.
+- **BR-8.6 Summaries panel (Stage 4A):** a **Summaries** button in the reader toolbar opens a panel (a bottom sheet on phones), one at a time with the other panels:
+  - Lists the book's chapters from its table of contents (top level), each marked "Not written" until it has a summary, plus the user's own concepts and any chapters they added. Books with no contents start with an empty list and an "Add" button.
+  - "Add chapter or concept" asks for a name and the kind. Chapters and concepts can be renamed and removed (removing asks first).
+  - Tapping one opens its editor: title, optional page range (from–to, pre-filled for contents chapters), and the summary text with a small toolbar for **Heading**, **Bold** and **Bullet list**. The text is stored as simple Markdown and shown formatted when not editing.
+  - Saves automatically a moment after typing stops, and when leaving the editor; shows "Saved" or "Couldn't save, retrying". Each summary shows when it was last edited.
+  - The current chapter (where the reader is) is marked, and "Go to page" jumps to a summary's first page.
 
 ## 10. Export
 
@@ -231,8 +237,8 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1 | Library and upload, reader (single/double page), themes, resume and Pause, first deploy | ✅ Done |
 | 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | ✅ Done |
 | 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | ✅ Done |
-| 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | Stage 3A ✅ (pushed) · Stage 3B built, awaiting your check |
-| 4 | Chapter summaries, search, export | Planned |
+| 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | ✅ Done |
+| 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | Stage 4A in progress |
 | 5 | Ambient sounds and mood presets | Planned |
 | 6 | Phone and tablet polish, PWA install, final deploy | Planned |
 
@@ -256,3 +262,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.11 | 2026-12-26 | Stage 2B done and pushed. Stage 2C started; added BR-7.8 (Notebook page for all books). |
 | 1.12 | 2026-12-26 | Phase 2 done and pushed. Phase 3 split into stages 3A and 3B; added BR-6.7–6.12 (placing, editing, folding, leader line, moving and saving notes) and BR-7.9 (notes in the Notebook). |
 | 1.13 | 2026-12-26 | Stage 3A done and pushed. Stage 3B started; BR-7.9 detailed (note sections marked as notes, flash on open); sticky notes gain a chapter (migration 0004). |
+| 1.14 | 2026-12-26 | Phase 3 done and pushed. Sticky notes use a round dot pin, tilted so its needle shows, that can be dragged to a new point (BR-6.9, BR-6.11). Phase 4 split into stages 4A–4C; added BR-8.6 (Summaries panel). |

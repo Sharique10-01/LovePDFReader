@@ -27,7 +27,7 @@ export async function createNote(row: NewStickyNote): Promise<StickyNote> {
   return data as StickyNote
 }
 
-export type NotePatch = Partial<Pick<StickyNote, 'color' | 'header' | 'body' | 'note_pos' | 'folded'>>
+export type NotePatch = Partial<Pick<StickyNote, 'color' | 'header' | 'body' | 'note_pos' | 'anchor' | 'folded'>>
 
 export async function updateNote(id: string, patch: NotePatch) {
   const { error } = await supabase

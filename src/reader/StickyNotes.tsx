@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import { NOTE_COLORS, cardWidth, noteColorLabel, type NoteColor, type NotePoint, type StickyNote } from '../lib/noteColors'
-import Pin from './Pin'
+import DotPin from './DotPin'
 
 export interface NoteFields {
   color: NoteColor
@@ -18,6 +18,7 @@ export interface NoteHandlers {
   onDelete: (n: StickyNote) => void
   onColor: (n: StickyNote, c: NoteColor) => void
   onMove: (n: StickyNote, pos: NotePoint) => void
+  onMovePin: (n: StickyNote, anchor: NotePoint) => void
 }
 
 interface Props extends NoteHandlers {
@@ -29,7 +30,7 @@ interface Props extends NoteHandlers {
   flashId?: string | null
 }
 
-const PIN_SIZE = 24
+const PIN_SIZE = 28
 const MARGIN = 4
 
 const isDraft = (n: StickyNote) => n.id.startsWith('draft-')
@@ -41,10 +42,44 @@ const stop = (e: React.SyntheticEvent) => e.stopPropagation()
  * or an open card joined to the pin by a leader line.
  */
 export default function StickyNotes({ notes, pageW, pageH, editingId, flashId, ...h }: Props) {
+  // While a pin is being dragged, its note is drawn at the pointer (BR-6.11)
+  const [pinDrag, setPinDrag] = useState<{ id: string; anchor: NotePoint } | null>(null)
+  const dragFrom = useRef<{ x: number; y: number; pointer: number; moved: boolean; anchor?: NotePoint } | null>(null)
+
   if (!notes.length) return null
+
+  const pinDown = (e: React.PointerEvent, n: StickyNote) => {
+    if (busy(n) || e.button !== 0) return
+    e.stopPropagation()
+    dragFrom.current = { x: e.clientX, y: e.clientY, pointer: e.pointerId, moved: false }
+    ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+  }
+  const pinMove = (e: React.PointerEvent, n: StickyNote) => {
+    const d = dragFrom.current
+    if (!d || d.pointer !== e.pointerId) return
+    const dx = e.clientX - d.x
+    const dy = e.clientY - d.y
+    if (!d.moved && Math.hypot(dx, dy) < 5) return
+    d.moved = true
+    d.anchor = {
+      x: Math.min(1, Math.max(0, n.anchor.x + dx / pageW)),
+      y: Math.min(1, Math.max(0, n.anchor.y + dy / pageH)),
+    }
+    setPinDrag({ id: n.id, anchor: d.anchor })
+  }
+  const pinUp = (e: React.PointerEvent, n: StickyNote) => {
+    const d = dragFrom.current
+    if (!d || d.pointer !== e.pointerId) return
+    dragFrom.current = null
+    setPinDrag(null)
+    if (d.moved && d.anchor) h.onMovePin(n, d.anchor)
+    else if (e.type === 'pointerup' && n.folded && n.id !== editingId) h.onOpen(n) // a tap opens it
+  }
+
   return (
     <div className="note-layer">
-      {notes.map((n) => {
+      {notes.map((orig) => {
+        const n = pinDrag?.id === orig.id ? { ...orig, anchor: pinDrag.anchor } : orig
         const open = !n.folded || n.id === editingId
         const ax = n.anchor.x * pageW
         const ay = n.anchor.y * pageH
@@ -66,16 +101,21 @@ export default function StickyNotes({ notes, pageW, pageH, editingId, flashId, .
               </button>
             )}
             <button
-              className="note-pin"
+              className={`note-pin ${pinDrag?.id === n.id ? 'dragging' : ''}`}
               style={{ left: ax, top: ay }}
+              title="Tap to open · drag to move the pin"
               aria-label={`${noteColorLabel(n.color)} note${n.header ? `: ${n.header}` : ''}`}
+              onPointerDown={(e) => pinDown(e, orig)}
+              onPointerMove={(e) => pinMove(e, orig)}
+              onPointerUp={(e) => pinUp(e, orig)}
+              onPointerCancel={(e) => pinUp(e, orig)}
               onClick={(e) => {
                 stop(e)
-                if (busy(n)) return
-                if (n.folded && n.id !== editingId) h.onOpen(n)
+                // Keyboard (Enter/Space) has no pointer events: open it here
+                if (e.detail === 0 && !busy(n) && n.folded && n.id !== editingId) h.onOpen(n)
               }}
             >
-              <Pin color={n.color} size={PIN_SIZE} />
+              <DotPin color={n.color} size={PIN_SIZE} />
             </button>
           </div>
         )
