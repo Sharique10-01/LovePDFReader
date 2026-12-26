@@ -101,7 +101,7 @@ export default function PdfPage({ pdf, pageNumber, scale, theme, baseWidth, base
             )),
           )}
           {highlights
-            .filter((h) => h.rects.length)
+            .filter((h) => h.comment && h.rects.length) // pin only when there's a comment (BR-5.7)
             .map((h) => {
               const a = pinAnchor(h)
               return (

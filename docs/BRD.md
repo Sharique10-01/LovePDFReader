@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.9 |
+| Version | 1.10 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -90,7 +90,7 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-5.4** Highlights stay correctly positioned at any zoom, page mode, theme or device.
 - **BR-5.5** Users can change a highlight's color (moving it to another section), add or edit its comment, or delete it.
 - **BR-5.6** After text is selected, a small bar appears just above the selection with the 4 colours (each labelled with its section) and Copy. On phones the bar sits at the bottom of the screen so it never fights the phone's own selection menu. A highlight is saved immediately; there is no Save step.
-- **BR-5.7** Tapping an existing highlight opens the same bar with its colour ticked, plus Comment and Delete. Highlights are drawn under the text as soft colour bands, so text stays readable and selectable in every lighting theme. **Every highlight** shows a small **pushpin** (like 📌) in its own colour at the end of its first line; tapping the pin opens the highlight (and its comment, if it has one). In the Notebook, the pin marks entries that have a comment.
+- **BR-5.7** Tapping an existing highlight opens the same bar with its colour ticked, plus Comment and Delete. Highlights are drawn under the text as soft colour bands, so text stays readable and selectable in every lighting theme. **Only a highlight with a comment** shows a small **pushpin** (like 📌), in the highlight's own colour, at the end of its first line; highlights without a comment are just the colour band. Tapping the pin opens the highlight and its comment. In the Notebook, the same pin marks entries that have a comment.
 - **BR-5.8** Highlights save to the account, so they appear on every device. If saving fails, the user sees a message and the highlight is removed rather than silently lost later.
 
 ## 7. Sticky notes
@@ -238,3 +238,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.7 | 2026-12-26 | Stage 2A done and pushed. Stage 2B started; added BR-7.7 (Notebook panel in the reader). |
 | 1.8 | 2026-12-26 | BR-5.7: a commented highlight shows a pushpin in its own colour instead of a dot; tapping the pin opens it. |
 | 1.9 | 2026-12-26 | BR-5.7: every highlight shows its pin, not only commented ones. |
+| 1.10 | 2026-12-26 | BR-5.7 decided: the pin appears only on highlights that have a comment (replaces 1.9). |
