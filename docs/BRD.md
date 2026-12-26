@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.15 |
+| Version | 1.16 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -91,6 +91,7 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-5.5** Users can change a highlight's color (moving it to another section), add or edit its comment, or delete it.
 - **BR-5.6** After text is selected, a small bar appears just above the selection with the 4 colours (each labelled with its section) and Copy. On phones the bar sits at the bottom of the screen so it never fights the phone's own selection menu. A highlight is saved immediately; there is no Save step.
 - **BR-5.7** Tapping an existing highlight opens the same bar with its colour ticked, plus Comment and Delete. Highlights are drawn under the text as soft colour bands, so text stays readable and selectable in every lighting theme. **Only a highlight with a comment** shows a small **pushpin** (like 📌), in the highlight's own colour, at the end of its first line; highlights without a comment are just the colour band. Tapping the pin opens the highlight and its comment. In the Notebook, the same pin marks entries that have a comment.
+- **BR-5.7a** The bar for a tapped highlight also shows what was saved: the section's colour and name, the page, the **highlighted text** (long passages scroll), and the **comment** with its pin if there is one (tap the comment to edit it).
 - **BR-5.8** Highlights save to the account, so they appear on every device. If saving fails, the user sees a message and the highlight is removed rather than silently lost later.
 
 ## 7. Sticky notes
@@ -238,7 +239,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | ✅ Done |
 | 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | ✅ Done |
 | 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | ✅ Done |
-| 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | Stage 4A in progress |
+| 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | Stage 4A built, awaiting your check |
 | 5 | Ambient sounds and mood presets | Planned |
 | 6 | Phone and tablet polish, PWA install, final deploy | Planned |
 
@@ -264,3 +265,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.13 | 2026-12-26 | Stage 3A done and pushed. Stage 3B started; BR-7.9 detailed (note sections marked as notes, flash on open); sticky notes gain a chapter (migration 0004). |
 | 1.14 | 2026-12-26 | Phase 3 done and pushed. Sticky notes use a round dot pin, tilted so its needle shows, that can be dragged to a new point (BR-6.9, BR-6.11). Phase 4 split into stages 4A–4C; added BR-8.6 (Summaries panel). |
 | 1.15 | 2026-12-26 | The note's pin pierces the top-right corner of its tab or card; an open note's point is shown by a small dot at the end of the leader line, which can be dragged (BR-6.9–6.11). |
+| 1.16 | 2026-12-26 | Added BR-5.7a: tapping a highlight shows its text, colour, section and comment in the bar. Toolbar zoom moves into the Lighting panel below 1360 px wide to make room for the Summaries button. |

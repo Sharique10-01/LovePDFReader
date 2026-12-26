@@ -2,12 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import { HIGHLIGHT_COLORS, type HighlightColor } from '../lib/highlightColors'
 import type { Box } from './selection'
+import Pin from './Pin'
 
 interface Props {
   /** new: text is selected. edit: an existing highlight was tapped. */
   mode: 'new' | 'edit'
   color?: HighlightColor
   comment?: string | null
+  /** The highlighted text and its page, shown when editing (BR-5.7a) */
+  text?: string
+  page?: number
   isPhone: boolean
   /** Where the text is on screen now; asked again on scroll and resize. */
   getBox: () => Box | null
@@ -77,6 +81,23 @@ export default function HighlightBar(props: Props) {
         if ((e.target as HTMLElement).tagName !== 'TEXTAREA') e.preventDefault()
       }}
     >
+      {mode === 'edit' && color && (
+        <div className={`hl-detail hl-detail-${color}`}>
+          <div className="hl-detail-head">
+            <span className="hl-dot sm" style={{ background: HIGHLIGHT_COLORS.find((c) => c.id === color)!.swatch }} />
+            <span className="hl-detail-label">{HIGHLIGHT_COLORS.find((c) => c.id === color)!.label}</span>
+            {props.page != null && <span className="hl-detail-page">p. {props.page}</span>}
+          </div>
+          {props.text && <blockquote className="hl-detail-text">{props.text}</blockquote>}
+          {comment && !editing && (
+            <button className="hl-detail-comment" onClick={() => setEditing(true)} title="Edit comment">
+              <Pin color={color} size={16} />
+              <span>{comment}</span>
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="hl-main">
         <div className="hl-colors">
           {HIGHLIGHT_COLORS.map((c) => (
@@ -121,12 +142,6 @@ export default function HighlightBar(props: Props) {
           )}
         </div>
       </div>
-
-      {mode === 'edit' && comment && !editing && (
-        <button className="hl-comment-view" onClick={() => setEditing(true)} title="Edit comment">
-          {comment}
-        </button>
-      )}
 
       {editing && (
         <div className="hl-comment">

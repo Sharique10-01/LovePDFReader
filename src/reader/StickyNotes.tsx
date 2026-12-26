@@ -89,8 +89,9 @@ export default function StickyNotes({ notes, pageW, pageH, editingId, flashId, .
               <NoteCard key={n.id === editingId ? 'edit' : 'view'} note={n} pageW={pageW} pageH={pageH} editing={n.id === editingId} {...h} />
             ) : (
               <button
-                className={`note-tab note-${n.color} ${ax < 150 ? 'right' : ''}`}
-                style={{ left: ax, top: ay }}
+                className={`note-tab note-${n.color}`}
+                // Always hangs to the left so the pin is on its top-right corner; narrower near the page edge
+                style={{ left: ax, top: ay, maxWidth: Math.max(48, Math.min(132, ax + 5)) }}
                 onClick={(e) => {
                   stop(e)
                   if (!busy(n)) h.onOpen(n)

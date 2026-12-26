@@ -16,6 +16,7 @@ import NotebookPanel from './NotebookPanel'
 import { highlightBox, hitHighlight, readSelection, type SelInfo } from './selection'
 import PdfPage from './PdfPage'
 import TocPanel from './TocPanel'
+import SummariesPanel from './SummariesPanel'
 import ThemePanel from './ThemePanel'
 import { useReadingSession } from './useReadingSession'
 import './reader.css'
@@ -69,7 +70,7 @@ export default function ReaderPage() {
   const [page, setPage] = useState(1)
   const [pageInput, setPageInput] = useState('1')
   const [toc, setToc] = useState<TocItem[] | null>(null)
-  const [panel, setPanel] = useState<'toc' | 'notebook' | 'settings' | null>(null)
+  const [panel, setPanel] = useState<'toc' | 'notebook' | 'summaries' | 'settings' | null>(null)
   // Phones open fit-to-width so text is as large as possible (DS-8)
   const [fit, setFit] = useState<Fit>(() => (window.innerWidth < PHONE_MAX ? 'width' : 'page'))
   const [customScale, setCustomScale] = useState(1)
@@ -144,7 +145,7 @@ export default function ReaderPage() {
 
   // ---------- Page mode (BR-4.1–4.3) ----------
   const isPhone = winW < PHONE_MAX
-  const compactBar = winW < 1150 // tablets: zoom moves from the toolbar into the Lighting panel
+  const compactBar = winW < 1360 // tablets and small laptops: zoom moves from the toolbar into the Lighting panel
   const canDouble = !isPhone
   const pad = isPhone ? 8 : 24
   const padBottom = isPhone ? 84 : 80 // room under the pages for the floating Prev/Next buttons
@@ -858,6 +859,15 @@ export default function ReaderPage() {
             <Icon name="notebook" size={20} />
           </button>
           <button
+            className={`r-icon ${panel === 'summaries' ? 'on' : ''}`}
+            title="Summaries"
+            aria-label="Summaries"
+            aria-pressed={panel === 'summaries'}
+            onClick={() => setPanel(panel === 'summaries' ? null : 'summaries')}
+          >
+            <Icon name="summary" size={20} />
+          </button>
+          <button
             className={`r-icon ${panel === 'toc' ? 'on' : ''}`}
             title="Contents"
             aria-label="Contents"
@@ -999,6 +1009,21 @@ export default function ReaderPage() {
           />
         )}
 
+        {panel === 'summaries' && id && (
+          <SummariesPanel
+            documentId={id}
+            toc={toc}
+            numPages={numPages}
+            currentPage={first}
+            onGo={(p) => {
+              goTo(p)
+              if (winW < 900) setPanel(null)
+            }}
+            onClose={() => setPanel(null)}
+            onToast={(text) => setToast({ text })}
+          />
+        )}
+
         {panel === 'settings' && (
           <ThemePanel
             themeId={prefs.theme}
@@ -1055,6 +1080,8 @@ export default function ReaderPage() {
           mode="edit"
           color={editingHl.color}
           comment={editingHl.comment}
+          text={editingHl.text}
+          page={editingHl.page}
           isPhone={isPhone}
           getBox={editBox}
           onColor={(c) => changeHighlight(editingHl, { color: c })}
