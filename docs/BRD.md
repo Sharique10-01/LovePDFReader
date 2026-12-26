@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved for build |
 | Last updated | 2026-12-26 |
 
@@ -42,7 +42,8 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
   - an app name, icons (including a maskable icon and an Apple touch icon), theme colour, and it opens to the library;
   - the app's own files are kept on the device, so it starts quickly and opens without internet. Books, notes and sign-in still need the internet; offline, the app says "You're offline" instead of showing a blank page;
   - when a new version is deployed, the app shows "A new version is ready" with a **Reload** button, rather than reloading by itself in the middle of reading;
-  - the Account page has an **Install app** option: on Chrome and Edge it uses the browser's install prompt; on iPhone and iPad, which have no prompt, it shows how (Share, then Add to Home Screen).
+  - the Account page has an **Install app** option: on Chrome and Edge it uses the browser's install prompt; on iPhone and iPad, which have no prompt, it shows how (Share, then Add to Home Screen). Once installed, it says so instead;
+  - only the app's own files are kept on the device; books, notes and account data are never stored by the offline cache (NFR-2). The browser checks for a new version each time the app opens.
 - **BR-2.6 Final deploy (Stage 6C):** production checks before version 1.0:
   - Vercel settings and Supabase sign-in settings (site URL, redirect URLs) point to the live address, and every database migration has been run;
   - basic security headers (no framing by other sites, no content-type guessing, a strict referrer policy);
@@ -285,7 +286,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | ✅ Done (pushed) |
 | R2 | Reading extras: full window mode (BR-4.18) | ✅ Done (pushed) |
 | 5 | Ambient sounds and mood presets, in 2 stages:<br>**Stage 5A:** sound engine and Sounds panel (seven generated sounds, per-sound and master volume, fades, stop on Pause and on leaving, mix remembered) (BR-4.19 to 4.21)<br>**Stage 5B:** mood presets that set sounds and theme together (BR-4.22) | ✅ Done (pushed) |
-| 6 | Phone and tablet polish, PWA install, final deploy, in 3 stages:<br>**Stage 6A:** phone and tablet polish on every screen (BR-2.4)<br>**Stage 6B:** installable app: icons, offline start, update prompt, Install app option (BR-2.5)<br>**Stage 6C:** final deploy checks, security headers, lighter first load, version 1.0 (BR-2.6) | Stage 6A built, awaiting your check |
+| 6 | Phone and tablet polish, PWA install, final deploy, in 3 stages:<br>**Stage 6A:** phone and tablet polish on every screen (BR-2.4)<br>**Stage 6B:** installable app: icons, offline start, update prompt, Install app option (BR-2.5)<br>**Stage 6C:** final deploy checks, security headers, lighter first load, version 1.0 (BR-2.6) | Stage 6A ✅ pushed · Stage 6B built, awaiting your check |
 
 ---
 
@@ -318,3 +319,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.22 | 2026-12-26 | Stage 5A pushed. Stage 5B started: BR-4.22 clarified (Seaside wind comes from a quiet Forest; a preset replaces the sounds that were on; master volume keeps the preset; a remembered preset waits for Play). |
 | 1.23 | 2026-12-26 | Phase 5 pushed. Phase 6 planned in 3 stages: BR-2.4 (phone and tablet polish), BR-2.5 (installable app), BR-2.6 (final deploy). Offline reading of books added to out of scope. Audio in the architecture table corrected to Web Audio. |
 | 1.24 | 2026-12-26 | Stage 6A findings: BR-4.3 page-mode default fixed (a theme or sound change no longer locks Single page); BR-2.4 detail on keyboard and touch tap sizes; reader toolbar overlap fixed (the buttons keep their size and the title gives way). |
+| 1.25 | 2026-12-26 | Stage 6A pushed. Stage 6B started: BR-2.5 detail (Install app shows when already installed; the offline cache holds only the app's own files, never books, notes or account data; the app checks for a new version on each open). |

@@ -277,3 +277,33 @@ a { color: var(--accent); }
   textarea,
   select { font-size: max(16px, 1em); }
 }
+
+/* ---------- App-wide notices (BR-2.5) ---------- */
+/* Bottom centre, stacked: clear of the toolbars, above the phone tab bar and the reader's Prev/Next */
+.app-notices {
+  position: fixed; z-index: 1000; left: 50%; transform: translateX(-50%);
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column-reverse; align-items: center; gap: 8px;
+  width: max-content; max-width: calc(100vw - 24px); pointer-events: none;
+}
+.app-notices > * { pointer-events: auto; max-width: 100%; box-sizing: border-box; }
+@media (max-width: 699px) {
+  .app-notices { bottom: calc(150px + env(safe-area-inset-bottom)); }
+}
+.app-offline {
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  background: #27272a; color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.app-offline svg { flex: none; }
+.app-update {
+  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px;
+  border-radius: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  font-size: 14px; font-weight: 500; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); white-space: nowrap;
+}
+.install-card { display: flex; flex-direction: column; gap: 12px; }
+.install-card .install-head { display: flex; align-items: center; gap: 12px; }
+.install-card .install-head img { width: 44px; height: 44px; border-radius: 10px; flex: none; }
+.install-card .install-head div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.install-card ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.install-card ol .inline-icon { vertical-align: -3px; margin: 0 2px; }

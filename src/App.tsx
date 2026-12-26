@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './auth/AuthProvider'
 import { isConfigured } from './lib/supabase'
 import Icon, { LogoMark } from './components/Icon'
 import { initials } from './lib/format'
+import { useInstall } from './lib/install'
 import LoginPage from './pages/LoginPage'
 import LibraryPage from './pages/LibraryPage'
 import AdminPage from './pages/AdminPage'
@@ -11,6 +12,7 @@ import AccountPage from './pages/AccountPage'
 import NotebookPage from './pages/NotebookPage'
 import ReaderPage from './reader/ReaderPage'
 import PrintSheet from './pages/PrintSheet'
+import AppStatus from './components/AppStatus'
 
 function RequireAuth({ adminOnly = false, children }: { adminOnly?: boolean; children: ReactNode }) {
   const { session, profile, loading } = useAuth()
@@ -22,6 +24,7 @@ function RequireAuth({ adminOnly = false, children }: { adminOnly?: boolean; chi
 
 function AccountMenu() {
   const { profile, signOut } = useAuth()
+  const { state: installState, install } = useInstall()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const location = useLocation()
@@ -52,6 +55,12 @@ function AccountMenu() {
             <strong>{profile?.full_name || 'Reader'}</strong>
             <span>{profile?.email}</span>
           </div>
+          {/* Desktop Chrome and Edge (BR-2.5); phones use the Account tab */}
+          {installState === 'prompt' && (
+            <button role="menuitem" onClick={install}>
+              <Icon name="download" size={18} /> Install app
+            </button>
+          )}
           <button role="menuitem" onClick={signOut}>
             <Icon name="logout" size={18} /> Sign out
           </button>
@@ -134,6 +143,7 @@ export default function App() {
   if (!isConfigured) return <NotConfigured />
   return (
     <AuthProvider>
+      <AppStatus />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
