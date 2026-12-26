@@ -15,7 +15,6 @@ import HighlightBar from './HighlightBar'
 import NotebookPanel from './NotebookPanel'
 import { highlightBox, hitHighlight, readSelection, type SelInfo } from './selection'
 import PdfPage from './PdfPage'
-import PageFlip, { type FlipState } from './PageFlip'
 import TocPanel from './TocPanel'
 import SummariesPanel from './SummariesPanel'
 import ThemePanel from './ThemePanel'
@@ -205,40 +204,14 @@ export default function ReaderPage() {
   // ---------- Navigation (BR-4.5) ----------
   const goTo = useCallback((p: number) => setPage(clamp(Math.round(p), 1, numPages || 1)), [numPages])
 
-  // ---------- Page-flip animation (BR-4.10) ----------
-  const [flip, setFlip] = useState<FlipState | null>(null)
-  const flipId = useRef(0)
-
-  /** A sheet of paper swings over the spine from the page being turned; the new pages show at once. */
-  const startFlip = (dir: 'next' | 'prev', target: number[]) => {
-    const el = viewerRef.current
-    if (mode !== 'double' || spread.length !== 2 || target.length !== 2 || !el) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) return // zoomed in
-    const p = el.querySelector<HTMLElement>(`.pdf-page[data-page="${dir === 'next' ? spread[1] : spread[0]}"]`)
-    if (!p) return
-    flipId.current += 1
-    // Placed on the screen, not in the spread: the spread is rebuilt while the new pages load
-    const r = p.getBoundingClientRect()
-    setFlip({ id: flipId.current, dir, rect: { left: r.left, top: r.top, width: r.width, height: r.height } })
-  }
-  const endFlip = useCallback(() => setFlip(null), [])
-
   const next = useCallback(() => {
     const last = spread[spread.length - 1]
-    if (last >= numPages) return
-    startFlip('next', spreadOf(last + 1, mode, numPages))
-    setPage(last + 1)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spread, numPages, mode])
+    if (last < numPages) setPage(last + 1)
+  }, [spread, numPages])
 
   const prev = useCallback(() => {
     const first = spread[0]
-    if (first <= 1) return
-    const target = spreadOf(first - 1, mode, numPages)
-    startFlip('prev', target)
-    setPage(target[0])
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (first > 1) setPage(spreadOf(first - 1, mode, numPages)[0])
   }, [spread, mode, numPages])
 
   useEffect(() => setPageInput(String(spread[0] ?? 1)), [spread])
@@ -1186,8 +1159,6 @@ export default function ReaderPage() {
           onClose={() => setEditingId(null)}
         />
       )}
-
-      {flip && <PageFlip flip={flip} theme={theme} onDone={endFlip} />}
 
       {full && (
         <button className={`full-exit ${exitShown ? 'show' : ''}`} onClick={toggleFull} onFocus={revealExit}>

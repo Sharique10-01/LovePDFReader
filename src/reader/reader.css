@@ -641,38 +641,6 @@
 .sm-spacer { flex: 1; }
 .sm-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
 
-/* ---------- Page-flip animation (BR-4.10) ---------- */
-/* A plain sheet swings over the spine; only transform and opacity animate, so it stays smooth */
-.page-flip { position: fixed; inset: 0; z-index: 9; pointer-events: none; perspective: 3400px; }
-.flip-leaf, .flip-cast { position: absolute; }
-.flip-leaf { transform-style: preserve-3d; will-change: transform; }
-.page-flip.next .flip-leaf { transform-origin: left center; animation: turn-next 0.65s cubic-bezier(0.55, 0.05, 0.3, 1) forwards; }
-.page-flip.prev .flip-leaf { transform-origin: right center; animation: turn-prev 0.65s cubic-bezier(0.55, 0.05, 0.3, 1) forwards; }
-.flip-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 1px rgba(0, 0, 0, 0.25); }
-.flip-face.back { transform: rotateY(180deg); animation: land 0.65s linear forwards; }
-/* The sheet melts into the new page as it lands, so nothing pops */
-@keyframes land { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
-.flip-tint { position: absolute; inset: 0; mix-blend-mode: multiply; }
-/* Light across the curling paper: darkest at the spine, a soft sheen in the middle */
-.flip-light { position: absolute; inset: 0; }
-.page-flip.next .front .flip-light, .page-flip.prev .back .flip-light {
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.06) 22%, rgba(255, 255, 255, 0.35) 55%, rgba(0, 0, 0, 0.08));
-}
-.page-flip.next .back .flip-light, .page-flip.prev .front .flip-light {
-  background: linear-gradient(to left, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.06) 22%, rgba(255, 255, 255, 0.35) 55%, rgba(0, 0, 0, 0.08));
-}
-.front .flip-light { animation: light-front 0.65s ease-in-out forwards; }
-.back .flip-light { animation: light-back 0.65s ease-in-out forwards; }
-/* The shadow the turning sheet casts on the page beneath it */
-.flip-cast { animation: cast 0.65s ease-out forwards; }
-.page-flip.next .flip-cast { background: linear-gradient(to right, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.08) 40%, transparent 80%); }
-.page-flip.prev .flip-cast { background: linear-gradient(to left, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.08) 40%, transparent 80%); }
-@keyframes turn-next { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
-@keyframes turn-prev { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
-@keyframes light-front { from { opacity: 0.35; } to { opacity: 1; } }
-@keyframes light-back { from { opacity: 1; } to { opacity: 0.2; } }
-@keyframes cast { 0% { opacity: 0.2; } 35% { opacity: 1; } 100% { opacity: 0; } }
-
 /* ---------- Full window (BR-4.11) ---------- */
 .reader.full .reader-bar, .reader.full .reader-foot, .reader.full .reader-progress { display: none; }
 .reader.full .float-nav { opacity: 0.35; transition: opacity 0.2s; }
@@ -720,7 +688,6 @@
 @media (prefers-reduced-motion: reduce) {
   .reader-loading .spinner { animation: none; }
   .hl.flash, .hl-bar { animation: none; }
-  .page-flip,
   .toast, .pause-overlay, .note-hint, .note-card, .note-wrap.flash .note-card { animation: none; }
 }
 
