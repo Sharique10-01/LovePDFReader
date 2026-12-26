@@ -1116,6 +1116,10 @@ export default function ReaderPage() {
             onVol={ambient.setVol}
             onMaster={ambient.setMaster}
             onStopAll={ambient.stopAll}
+            onPreset={(p) => {
+              // A preset also sets its lighting; turning it off leaves the lighting as it is
+              if (ambient.applyPreset(p) === 'on') update({ theme: p.theme })
+            }}
             onClose={() => setPanel(null)}
           />
         )}

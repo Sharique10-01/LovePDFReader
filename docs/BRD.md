@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved for build |
-| Last updated | 2026-12-20 |
+| Last updated | 2026-12-26 |
 
 > **How this document is used:** every change request is first added, removed or modified here (and logged in the Change Log at the bottom), and only then implemented. If the code and this document disagree, this document wins until it is updated.
 
@@ -85,8 +85,8 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
   - **Novel – Cozy:** Fireplace + soft Rain, *Warm Night Light*
   - **Study – Focus:** Rain + Café murmur, *Study Focus*
   - **Fantasy – Mystic:** Forest + Night crickets + Soft piano, *Dusk*
-  - **Seaside:** Ocean + a little wind, *Ocean*
-  Tapping the active preset again turns its sounds off (the theme stays). Changing any slider afterwards shows the mix as "Custom". Presets are remembered like any other mix.
+  - **Seaside:** Ocean + a little wind (a quiet Forest, which carries the wind), *Ocean*
+  Tapping the active preset again turns its sounds off (the theme stays). Changing any sound's switch or slider afterwards shows the mix as "Custom" (the master volume does not). Choosing a preset replaces the sounds that were on. Presets are remembered like any other mix; a remembered preset waits for Play like any remembered mix (BR-4.21).
 
 ## 6. Highlighters
 
@@ -266,7 +266,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | ✅ Done |
 | 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | ✅ Done (pushed) |
 | R2 | Reading extras: full window mode (BR-4.18) | ✅ Done (pushed) |
-| 5 | Ambient sounds and mood presets, in 2 stages:<br>**Stage 5A:** sound engine and Sounds panel (seven generated sounds, per-sound and master volume, fades, stop on Pause and on leaving, mix remembered) (BR-4.19 to 4.21)<br>**Stage 5B:** mood presets that set sounds and theme together (BR-4.22) | Stage 5A built, awaiting your check |
+| 5 | Ambient sounds and mood presets, in 2 stages:<br>**Stage 5A:** sound engine and Sounds panel (seven generated sounds, per-sound and master volume, fades, stop on Pause and on leaving, mix remembered) (BR-4.19 to 4.21)<br>**Stage 5B:** mood presets that set sounds and theme together (BR-4.22) | Stage 5A ✅ pushed · Stage 5B built, awaiting your check |
 | 6 | Phone and tablet polish, PWA install, final deploy | Planned |
 
 ---
@@ -297,3 +297,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.19 | 2026-12-26 | Stage 4C built. Added stage R2 with BR-4.10 (page-flip animation in double-page mode, a plain paper sheet so it is smooth) and BR-4.11 (full window mode). |
 | 1.20 | 2026-12-26 | Removed the page-turn animation (BR-4.10) at the user's request; Stage R2 is now full window mode only. |
 | 1.21 | 2026-12-26 | Phase 4 and R2 pushed. Full window renumbered BR-4.18 (BR-4.10/4.11 are themes). Phase 5 planned in 2 stages: BR-4.19 (generated sounds), BR-4.20 (Sounds panel), BR-4.21 (when sounds stop, remembered mix), BR-4.22 (mood presets). |
+| 1.22 | 2026-12-26 | Stage 5A pushed. Stage 5B started: BR-4.22 clarified (Seaside wind comes from a quiet Forest; a preset replaces the sounds that were on; master volume keeps the preset; a remembered preset waits for Play). |

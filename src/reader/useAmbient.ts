@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AmbientEngine } from '../lib/ambient/engine'
 import { DEFAULT_VOL, EMPTY_MIX, SOUNDS, anyOn, readMix, type SoundId, type SoundMix } from '../lib/ambient/mix'
+import { presetMix, type MoodPreset } from '../lib/ambient/presets'
 
 /**
  * Ambient sounds in the reader (BR-4.20, BR-4.21). Nothing plays until the user taps;
@@ -13,6 +14,7 @@ export function useAmbient(saved: unknown, loaded: boolean, save: (m: SoundMix) 
   const restored = useRef(false)
   // The latest mix, so quick taps in a row build on each other
   const latest = useRef(mix)
+  const startedNow = useRef(false)
 
   useEffect(() => {
     if (!loaded || restored.current) return
@@ -50,6 +52,7 @@ export function useAmbient(saved: unknown, loaded: boolean, save: (m: SoundMix) 
   const change = (next: SoundMix, persist = true) => {
     if (!engine.current) engine.current = new AmbientEngine()
     engine.current.start()
+    startedNow.current = true
     setStarted(true)
     latest.current = next
     setMix(next)
@@ -62,6 +65,13 @@ export function useAmbient(saved: unknown, loaded: boolean, save: (m: SoundMix) 
     change({ ...m, preset: null, sounds: { ...m.sounds, [id]: { ...cur, ...patch(cur) } } })
   }
 
+  const stopAll = () => {
+    const sounds: SoundMix['sounds'] = {}
+    const m = latest.current
+    for (const [k, v] of Object.entries(m.sounds)) sounds[k as SoundId] = { ...v!, on: false }
+    change({ ...m, preset: null, sounds })
+  }
+
   return {
     mix,
     playing: started && anyOn(mix) && !paused,
@@ -72,13 +82,24 @@ export function useAmbient(saved: unknown, loaded: boolean, save: (m: SoundMix) 
     // Moving the slider of a sound that is off turns it on
     setVol: (id: SoundId, vol: number) => setSound(id, () => ({ vol, on: true })),
     setMaster: (master: number) => change({ ...latest.current, master }),
-    stopAll: () => {
-      const sounds: SoundMix['sounds'] = {}
+    stopAll,
+    /**
+     * A mood preset (BR-4.22). Tapping the active one again turns its sounds off,
+     * unless it is a remembered preset still waiting for Play, which it then plays.
+     * Returns 'on' when the preset's sounds (and so its theme) should be applied.
+     */
+    applyPreset: (p: MoodPreset): 'on' | 'off' | 'resumed' => {
       const m = latest.current
-      for (const [k, v] of Object.entries(m.sounds)) sounds[k as SoundId] = { ...v!, on: false }
-      change({ ...m, preset: null, sounds })
+      if (m.preset === p.id && anyOn(m)) {
+        if (!startedNow.current) {
+          change(m, false)
+          return 'resumed'
+        }
+        stopAll()
+        return 'off'
+      }
+      change(presetMix(p, m))
+      return 'on'
     },
-    /** Replace the whole mix (mood presets, Stage 5B) */
-    setMix: (m: SoundMix) => change(m),
   }
 }
