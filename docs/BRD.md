@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -157,6 +157,7 @@ Reference: the approved design preview (claude.ai artifact *LovePDFReader UI pre
 - **DS-6 Sign in:** large fields, a show/hide password button, no auto-capitalisation on the email field.
 - **DS-7 Library:** a "Continue reading" card for the most recently opened book that is not finished (cover, page, progress, when it was last read, Resume); a cover grid with thin progress bars; sort by Recent / Title / Progress (remembered on the device); Upload button; storage used. Rename and Delete sit in a per-book "more" menu instead of always-visible buttons. Uploads in progress show as a placeholder card. The chapter name on the card comes later, once chapter tracking exists.
 - **DS-8 Reader:** clean toolbar (back, title and chapter, page box, Single/Double switch, Contents, Lighting, Pause); lighting panel with visual swatches; floating Prev/Next; progress strip. On phones the page **fits the screen width by default**, with round Prev/Next buttons and a bottom bar showing "Page X of Y · %".
+- **DS-8a Reader details:** the toolbar shows the current chapter under the title (from the PDF's contents). Zoom controls sit in the toolbar on wide screens and move into the Lighting panel below 1150 px wide. On phones the Contents and Lighting panels open as bottom sheets over a dimmed backdrop (tap outside to close), tapping "Page X of Y" jumps to a page, and pages are clipped so the invisible text layer can never make a page look oversized. Space is kept under the pages so the floating Prev/Next never cover them.
 - **DS-9 Touch:** every tap target is at least 44 px.
 
 ## 13. Out of scope for v1 (possible later)
@@ -204,7 +205,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 |---|---|---|
 | 0 | Repo, app scaffold, Supabase setup, login, Admin creates users | ✅ Done |
 | 1 | Library and upload, reader (single/double page), themes, resume and Pause, first deploy | In progress |
-| 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | Stage 1 ✅ done · Stage 2 in progress |
+| 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | Stage 1 ✅ · Stage 2 ✅ · Stage 3 built, awaiting your check |
 | 2 | Highlighters and notebook with jump-to-highlight | Planned |
 | 3 | Sticky notes (pin, fold, leader line, open from notebook) | Planned |
 | 4 | Chapter summaries, search, export | Planned |
@@ -222,3 +223,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.2 | 2026-12-20 | Added BR-4.5a: floating Previous/Next buttons at the bottom-left and bottom-right of the reading area. |
 | 1.3 | 2026-12-26 | Approved the Quiet Shelf visual design (new section 12a). Added phase 1R, a 3-stage UI redesign; phone reader fits page width by default (DS-8). |
 | 1.4 | 2026-12-26 | Redesign Stage 1 done. Stage 2 started; DS-7 detailed: per-book more menu for Rename/Delete, sort remembered per device, upload placeholder, chapter on the Continue card deferred. |
+| 1.5 | 2026-12-26 | Stage 2 done. Stage 3 (reader redesign) built; added DS-8a with the reader details, including the phone oversized-page fix. |

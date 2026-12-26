@@ -1,14 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import Icon from '../components/Icon'
 import { useAuth } from '../auth/AuthProvider'
-import {
-  downloadPdf,
-  getDocument,
-  getProgress,
-  markOpened,
-  saveProgress,
-  type DocumentRow,
-} from '../lib/documents'
+import { downloadPdf, getDocument, getProgress, markOpened, saveProgress, type DocumentRow } from '../lib/documents'
 import { closePdf, getToc, loadPdf, type PDFDocumentProxy, type TocItem } from '../lib/pdf'
 import { usePreferences, type PageMode } from '../lib/preferences'
 import { resolveTheme } from '../lib/themes'
@@ -20,7 +14,7 @@ import './reader.css'
 
 type Fit = 'page' | 'width' | 'custom'
 const GAP = 4 // px between pages in a spread (the "book spine")
-const PAD = 24
+const PHONE_MAX = 700 // below this width: phone layout (DS-8)
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
@@ -29,6 +23,15 @@ function spreadOf(page: number, mode: PageMode, numPages: number): number[] {
   if (mode === 'single' || page === 1) return [page]
   const first = page % 2 === 0 ? page : page - 1
   return first + 1 <= numPages ? [first, first + 1] : [first]
+}
+
+/** Flatten the table of contents into [{title, page}] sorted by page, for "which chapter am I in". */
+function flattenToc(items: TocItem[], out: { title: string; page: number }[] = []) {
+  for (const it of items) {
+    if (it.page) out.push({ title: it.title, page: it.page })
+    flattenToc(it.items, out)
+  }
+  return out
 }
 
 function formatDuration(seconds: number) {
@@ -51,7 +54,8 @@ export default function ReaderPage() {
   const [pageInput, setPageInput] = useState('1')
   const [toc, setToc] = useState<TocItem[] | null>(null)
   const [panel, setPanel] = useState<'toc' | 'settings' | null>(null)
-  const [fit, setFit] = useState<Fit>('page')
+  // Phones open fit-to-width so text is as large as possible (DS-8)
+  const [fit, setFit] = useState<Fit>(() => (window.innerWidth < PHONE_MAX ? 'width' : 'page'))
   const [customScale, setCustomScale] = useState(1)
   const [sizes, setSizes] = useState<{ w: number; h: number }[] | null>(null)
   const [viewer, setViewer] = useState({ w: 0, h: 0 })
@@ -123,7 +127,11 @@ export default function ReaderPage() {
   }, [])
 
   // ---------- Page mode (BR-4.1–4.3) ----------
-  const canDouble = winW >= 700
+  const isPhone = winW < PHONE_MAX
+  const compactBar = winW < 1150 // tablets: zoom moves from the toolbar into the Lighting panel
+  const canDouble = !isPhone
+  const pad = isPhone ? 8 : 24
+  const padBottom = isPhone ? 84 : 80 // room under the pages for the floating Prev/Next buttons
   const preferredMode: PageMode = hasSaved
     ? prefs.page_mode
     : winW >= 1000 && window.innerWidth > window.innerHeight
@@ -131,7 +139,10 @@ export default function ReaderPage() {
       : 'single'
   const mode: PageMode = canDouble ? preferredMode : 'single'
 
-  const spread = useMemo(() => (pdf ? spreadOf(clamp(page, 1, numPages), mode, numPages) : []), [pdf, page, mode, numPages])
+  const spread = useMemo(
+    () => (pdf ? spreadOf(clamp(page, 1, numPages), mode, numPages) : []),
+    [pdf, page, mode, numPages],
+  )
   const spreadKey = spread.join('-')
 
   useEffect(() => {
@@ -156,12 +167,12 @@ export default function ReaderPage() {
     if (!sizes || sizes.length !== spread.length || !viewer.w) return 1
     const totalW = sizes.reduce((s, x) => s + x.w, 0) + GAP * (sizes.length - 1)
     const maxH = Math.max(...sizes.map((x) => x.h))
-    const availW = Math.max(100, viewer.w - PAD * 2)
-    const availH = Math.max(100, viewer.h - PAD * 2)
+    const availW = Math.max(100, viewer.w - pad * 2)
+    const availH = Math.max(100, viewer.h - pad - padBottom)
     if (fit === 'width') return availW / totalW
     if (fit === 'page') return Math.min(availW / totalW, availH / maxH)
     return customScale
-  }, [sizes, spread.length, viewer, fit, customScale])
+  }, [sizes, spread.length, viewer, fit, customScale, pad, padBottom])
 
   const zoom = (factor: number) => {
     setCustomScale(clamp(scale * factor, 0.3, 5))
@@ -277,108 +288,154 @@ export default function ReaderPage() {
   // ---------- Render ----------
   const theme = resolveTheme(prefs.theme, prefs.custom_theme)
 
+  const flatToc = useMemo(() => (toc ? flattenToc(toc).sort((a, b) => a.page - b.page) : []), [toc])
+  const first = spread[0] ?? 1
+  const last = spread[spread.length - 1] ?? 1
+  const chapter = useMemo(() => {
+    let current: string | null = null
+    for (const c of flatToc) {
+      if (c.page <= first) current = c.title
+      else break
+    }
+    return current
+  }, [flatToc, first])
+
+  const askPage = () => {
+    const v = window.prompt(`Go to page (1–${numPages}):`, String(first))
+    const n = Number(v)
+    if (v && Number.isFinite(n)) goTo(n)
+  }
+
   if (error) {
     return (
-      <div className="center">
-        <div className="card empty-state">
+      <div className="login-screen">
+        <div className="card empty-state" style={{ maxWidth: 420 }}>
           <h3>Couldn't open this PDF</h3>
           <p className="muted">{error}</p>
-          <Link className="btn" to="/">
-            Back to library
+          <Link className="btn" to="/" style={{ marginTop: 8 }}>
+            <Icon name="chevronLeft" size={18} /> Back to library
           </Link>
         </div>
       </div>
     )
   }
 
-  const pct = numPages ? Math.round((spread[spread.length - 1] / numPages) * 100) : 0
+  const pct = numPages ? Math.round((last / numPages) * 100) : 0
+  const pageLabel = spread.length === 2 ? `${first}–${last}` : String(first)
 
   return (
-    <div className={`reader ${theme.uiDark ? 'ui-dark' : ''}`} style={{ background: theme.background }}>
+    <div
+      className={`reader ${theme.uiDark ? 'ui-dark' : ''} ${isPhone ? 'is-phone' : ''}`}
+      style={{ background: theme.background }}
+    >
       <header className="reader-bar">
-        <div className="bar-group">
-          <Link to="/" className="icon-btn" title="Back to library" aria-label="Back to library">
-            ←
+        <div className="bar-left">
+          <Link to="/" className="r-icon" title="Back to library" aria-label="Back to library">
+            <Icon name="chevronLeft" size={22} />
           </Link>
-          <button
-            className={`icon-btn ${panel === 'toc' ? 'on' : ''}`}
-            title="Contents"
-            aria-label="Contents"
-            onClick={() => setPanel(panel === 'toc' ? null : 'toc')}
-          >
-            ☰
-          </button>
-          <span className="reader-title" title={doc?.title}>
-            {doc?.title ?? ''}
-          </span>
+          <div className="reader-heading">
+            <div className="reader-title" title={doc?.title}>
+              {doc?.title ?? ''}
+            </div>
+            {chapter && <div className="reader-chapter">{chapter}</div>}
+          </div>
         </div>
 
-        <div className="bar-group">
-          <button className="icon-btn" onClick={prev} disabled={!pdf || spread[0] <= 1} aria-label="Previous page">
-            ‹
-          </button>
-          <form
-            className="page-box"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const n = Number(pageInput)
-              if (Number.isFinite(n)) goTo(n)
-            }}
-          >
-            <input
-              value={pageInput}
-              inputMode="numeric"
-              aria-label="Page number"
-              onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ''))}
-              onBlur={() => setPageInput(String(spread[0] ?? 1))}
-            />
-            <span className="muted">/ {numPages || '–'}</span>
-          </form>
-          <button
-            className="icon-btn"
-            onClick={next}
-            disabled={!pdf || spread[spread.length - 1] >= numPages}
-            aria-label="Next page"
-          >
-            ›
-          </button>
-        </div>
-
-        <div className="bar-group">
-          <div className="zoom-group">
-            <button className="icon-btn" onClick={() => zoom(1 / 1.2)} aria-label="Zoom out">
-              −
+        {!isPhone && (
+          <div className="bar-center">
+            <button className="r-icon" onClick={prev} disabled={!pdf || first <= 1} aria-label="Previous page">
+              <Icon name="chevronLeft" size={18} />
             </button>
-            <span className="zoom-label">{Math.round(scale * 100)}%</span>
-            <button className="icon-btn" onClick={() => zoom(1.2)} aria-label="Zoom in">
-              +
-            </button>
-            <button className={`text-btn ${fit === 'page' ? 'on' : ''}`} onClick={() => setFit('page')}>
-              Fit page
-            </button>
-            <button className={`text-btn ${fit === 'width' ? 'on' : ''}`} onClick={() => setFit('width')}>
-              Fit width
+            <form
+              className="page-box"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const n = Number(pageInput)
+                if (Number.isFinite(n)) goTo(n)
+              }}
+            >
+              <input
+                value={pageInput}
+                inputMode="numeric"
+                aria-label="Page number"
+                onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ''))}
+                onFocus={(e) => e.target.select()}
+                onBlur={() => setPageInput(String(first))}
+                style={{ width: `${Math.max(3, pageLabel.length + 1)}ch` }}
+              />
+              <span className="page-total">/ {numPages || '–'}</span>
+            </form>
+            <button className="r-icon" onClick={next} disabled={!pdf || last >= numPages} aria-label="Next page">
+              <Icon name="chevronRight" size={18} />
             </button>
           </div>
-          {canDouble && (
-            <button
-              className="text-btn"
-              title="Switch page layout"
-              onClick={() => update({ page_mode: mode === 'single' ? 'double' : 'single' })}
-            >
-              {mode === 'single' ? '▯ Single' : '▯▯ Double'}
-            </button>
+        )}
+
+        <div className="bar-right">
+          {!isPhone && (
+            <>
+              {!compactBar && (
+                <div className="zoom-group" role="group" aria-label="Zoom">
+                  <button className="r-icon sm" onClick={() => zoom(1 / 1.2)} aria-label="Zoom out">
+                    <Icon name="minus" size={16} />
+                  </button>
+                  <button
+                    className="zoom-label"
+                    onClick={() => setFit(fit === 'page' ? 'width' : 'page')}
+                    title={fit === 'page' ? 'Fit page (click for fit width)' : 'Click to fit page'}
+                  >
+                    {Math.round(scale * 100)}%
+                  </button>
+                  <button className="r-icon sm" onClick={() => zoom(1.2)} aria-label="Zoom in">
+                    <Icon name="plus" size={16} />
+                  </button>
+                </div>
+              )}
+              <div className="r-segmented" role="group" aria-label="Page layout">
+                <button
+                  className={mode === 'single' ? 'on' : ''}
+                  aria-pressed={mode === 'single'}
+                  onClick={() => update({ page_mode: 'single' })}
+                >
+                  Single
+                </button>
+                <button
+                  className={mode === 'double' ? 'on' : ''}
+                  aria-pressed={mode === 'double'}
+                  onClick={() => update({ page_mode: 'double' })}
+                >
+                  Double
+                </button>
+              </div>
+            </>
           )}
           <button
-            className={`icon-btn ${panel === 'settings' ? 'on' : ''}`}
+            className={`r-icon ${panel === 'toc' ? 'on' : ''}`}
+            title="Contents"
+            aria-label="Contents"
+            aria-pressed={panel === 'toc'}
+            onClick={() => setPanel(panel === 'toc' ? null : 'toc')}
+          >
+            <Icon name="list" size={20} />
+          </button>
+          <button
+            className={`r-icon ${panel === 'settings' ? 'on' : ''}`}
             title="Lighting & layout"
             aria-label="Lighting and layout"
+            aria-pressed={panel === 'settings'}
             onClick={() => setPanel(panel === 'settings' ? null : 'settings')}
           >
-            ◐
+            <Icon name="sun" size={20} />
           </button>
-          <button className="pause-btn" onClick={onPause} disabled={!pdf} title="Pause and save your place">
-            ⏸ Pause
+          <button
+            className="pause-btn"
+            onClick={onPause}
+            disabled={!pdf}
+            title="Pause and save your place"
+            aria-label="Pause"
+          >
+            <Icon name="pause" size={14} />
+            <span className="pause-label">Pause</span>
           </button>
         </div>
       </header>
@@ -387,7 +444,7 @@ export default function ReaderPage() {
         {panel === 'toc' && (
           <TocPanel
             toc={toc}
-            currentPage={spread[0] ?? 1}
+            currentPage={first}
             onGo={(p) => {
               goTo(p)
               if (winW < 900) setPanel(null)
@@ -397,34 +454,43 @@ export default function ReaderPage() {
         )}
 
         <div className="viewer-wrap">
-        <div
-          className="viewer"
-          ref={viewerRef}
-          onScroll={scheduleSave}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-        >
-          {!pdf ? (
-            <div className="center reader-loading">{loadingMsg}</div>
-          ) : (
-            sizes &&
-            sizes.length === spread.length && (
-              <div className={`spread ${spread.length === 2 ? 'two' : ''}`} style={{ gap: GAP, padding: PAD }}>
-                {spread.map((n, i) => (
-                  <PdfPage
-                    key={n}
-                    pdf={pdf}
-                    pageNumber={n}
-                    scale={scale}
-                    theme={theme}
-                    baseWidth={sizes[i].w}
-                    baseHeight={sizes[i].h}
-                  />
-                ))}
+          <div
+            className="viewer"
+            ref={viewerRef}
+            onScroll={scheduleSave}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          >
+            {!pdf ? (
+              <div className="reader-loading">
+                <span className="spinner" aria-hidden="true" />
+                {loadingMsg}
               </div>
-            )
-          )}
-        </div>
+            ) : (
+              sizes &&
+              sizes.length === spread.length && (
+                <div
+                  className={`spread ${spread.length === 2 ? 'two' : ''}`}
+                  style={{
+                    gap: GAP,
+                    padding: `${pad}px ${pad}px ${padBottom}px`,
+                  }}
+                >
+                  {spread.map((n, i) => (
+                    <PdfPage
+                      key={n}
+                      pdf={pdf}
+                      pageNumber={n}
+                      scale={scale}
+                      theme={theme}
+                      baseWidth={sizes[i].w}
+                      baseHeight={sizes[i].h}
+                    />
+                  ))}
+                </div>
+              )
+            )}
+          </div>
 
           {/* Floating page turners, always visible (BR-4.5a) */}
           {pdf && (
@@ -432,24 +498,28 @@ export default function ReaderPage() {
               <button
                 className="float-nav prev"
                 onClick={prev}
-                disabled={spread[0] <= 1}
+                disabled={first <= 1}
                 aria-label="Previous page"
                 title="Previous page"
               >
-                ‹ <span>Prev</span>
+                <Icon name="chevronLeft" size={isPhone ? 22 : 18} strokeWidth={2.2} />
+                <span>Prev</span>
               </button>
               <button
                 className="float-nav next"
                 onClick={next}
-                disabled={spread[spread.length - 1] >= numPages}
+                disabled={last >= numPages}
                 aria-label="Next page"
                 title="Next page"
               >
-                <span>Next</span> ›
+                <span>Next</span>
+                <Icon name="chevronRight" size={isPhone ? 22 : 18} strokeWidth={2.2} />
               </button>
             </>
           )}
         </div>
+
+        {isPhone && panel && <div className="sheet-scrim" onClick={() => setPanel(null)} aria-hidden="true" />}
 
         {panel === 'settings' && (
           <ThemePanel
@@ -457,6 +527,12 @@ export default function ReaderPage() {
             custom={prefs.custom_theme}
             pageMode={mode}
             canDouble={canDouble}
+            showZoom={compactBar}
+            zoomLabel={`${Math.round(scale * 100)}%`}
+            fit={fit}
+            onZoomIn={() => zoom(1.2)}
+            onZoomOut={() => zoom(1 / 1.2)}
+            onFit={(f) => setFit(f)}
             onTheme={(t) => update({ theme: t })}
             onCustom={(c) => update({ custom_theme: c })}
             onPageMode={(m) => update({ page_mode: m })}
@@ -465,27 +541,52 @@ export default function ReaderPage() {
         )}
       </div>
 
-      <div className="reader-progress" title={`${pct}% read`}>
-        <div style={{ width: `${pct}%` }} />
-      </div>
+      {isPhone ? (
+        <footer className="reader-foot">
+          <div className="foot-row">
+            <button className="foot-page" onClick={askPage} disabled={!pdf} aria-label="Go to page">
+              Page {pageLabel} of {numPages || '–'}
+            </button>
+            <span>
+              {pct}%{chapter ? ` · ${chapter}` : ''}
+            </span>
+          </div>
+          <div className="meter" aria-hidden="true">
+            <div style={{ width: `${pct}%` }} />
+          </div>
+        </footer>
+      ) : (
+        <div className="reader-progress" title={`${pct}% read`}>
+          <div style={{ width: `${pct}%` }} />
+        </div>
+      )}
 
-      {toast && <div className="toast">{toast}</div>}
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
 
       {session.paused && (
         <div className="pause-overlay">
-          <div className="card pause-card">
-            <div className="pause-icon">⏸</div>
-            <h2>Paused</h2>
-            <p className="muted">
-              Your place is saved at <strong>page {spread[0]}</strong>
-              {session.lastSessionSeconds > 0 && <> · you read for {formatDuration(session.lastSessionSeconds)}</>}.
+          <div className="pause-card" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+            <span className="pause-icon">
+              <Icon name="pause" size={26} />
+            </span>
+            <h2 id="pause-title">Paused</h2>
+            <p>
+              Your place is saved at <strong>page {first}</strong>
+              {chapter && <> in {chapter}</>}.
             </p>
+            {session.lastSessionSeconds > 0 && (
+              <p className="pause-stat">You read for {formatDuration(session.lastSessionSeconds)} this session.</p>
+            )}
             <p className="muted small">Pick up here on any device, any time.</p>
             <div className="pause-actions">
-              <button className="btn primary" onClick={session.resume}>
-                Resume reading
+              <button className="btn primary lg" onClick={session.resume} autoFocus>
+                <Icon name="play" size={16} /> Resume reading
               </button>
-              <button className="btn" onClick={() => navigate('/')}>
+              <button className="btn lg" onClick={() => navigate('/')}>
                 Back to library
               </button>
             </div>
