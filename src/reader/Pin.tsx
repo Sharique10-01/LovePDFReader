@@ -1,18 +1,22 @@
 import type { HighlightColor } from '../lib/highlightColors'
+import type { NoteColor } from '../lib/noteColors'
 
-/** Head colour and a darker rim for each highlighter. */
-const PIN_COLORS: Record<HighlightColor, { head: string; rim: string }> = {
+export type PinColor = HighlightColor | NoteColor
+
+/** Head colour and a darker rim for each highlighter and sticky note colour. */
+const PIN_COLORS: Record<PinColor, { head: string; rim: string }> = {
   red: { head: '#ef4444', rim: '#b91c1c' },
   yellow: { head: '#facc15', rim: '#b8860b' },
   green: { head: '#22c55e', rim: '#15803d' },
   blue: { head: '#3b82f6', rim: '#1d4ed8' },
+  orange: { head: '#f97316', rim: '#c2410c' },
 }
 
 /** In the 24×24 drawing, the needle tip is here, so callers can put the tip on a point. */
 export const PIN_TIP = { x: 3.5, y: 20.5 }
 
-/** A pushpin like 📌, in the highlight's colour, marking a highlight that has a comment. */
-export default function Pin({ color, size = 18 }: { color: HighlightColor; size?: number }) {
+/** A pushpin like 📌 in a highlight's or note's colour. */
+export default function Pin({ color, size = 18 }: { color: PinColor; size?: number }) {
   const c = PIN_COLORS[color]
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="pin-svg">

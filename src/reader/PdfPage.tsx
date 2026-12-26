@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { pdfjs, type PDFDocumentProxy } from '../lib/pdf'
 import { pageFilter, type Theme } from '../lib/themes'
 import type { Highlight } from '../lib/highlightColors'
@@ -17,6 +17,8 @@ interface Props {
   highlights?: Highlight[]
   /** A highlight to flash briefly, e.g. after jumping to it from the notebook */
   flashId?: string | null
+  /** Drawn on top of the text layer, e.g. sticky notes */
+  children?: ReactNode
 }
 
 /**
@@ -25,7 +27,7 @@ interface Props {
  */
 const PIN_SIZE = 20
 
-export default function PdfPage({ pdf, pageNumber, scale, theme, baseWidth, baseHeight, highlights, flashId }: Props) {
+export default function PdfPage({ pdf, pageNumber, scale, theme, baseWidth, baseHeight, highlights, flashId, children }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
 
@@ -113,6 +115,7 @@ export default function PdfPage({ pdf, pageNumber, scale, theme, baseWidth, base
         </div>
       )}
       <div ref={textRef} className="textLayer" />
+      {children}
     </div>
   )
 }

@@ -8,6 +8,9 @@ import { usePreferences, type PageMode } from '../lib/preferences'
 import { resolveTheme } from '../lib/themes'
 import { createHighlights, deleteHighlight, listHighlights, updateHighlight } from '../lib/highlights'
 import type { Highlight, HighlightColor } from '../lib/highlightColors'
+import { createNote, deleteNote, listNotes, updateNote, type NotePatch } from '../lib/notes'
+import { cardWidth, type NoteColor, type StickyNote } from '../lib/noteColors'
+import StickyNotes, { type NoteFields, type NoteHandlers } from './StickyNotes'
 import HighlightBar from './HighlightBar'
 import NotebookPanel from './NotebookPanel'
 import { highlightBox, hitHighlight, readSelection, type SelInfo } from './selection'
@@ -22,6 +25,7 @@ const GAP = 4 // px between pages in a spread (the "book spine")
 const PHONE_MAX = 700 // below this width: phone layout (DS-8)
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
+const isDraft = (n: StickyNote) => n.id.startsWith('draft-')
 
 interface Toast {
   text: string
@@ -222,7 +226,8 @@ export default function ReaderPage() {
   // Swipe on touch screens (only when the page isn't zoomed wider than the screen)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const onTouchStart = (e: React.TouchEvent) => {
-    touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
+    const onNote = (e.target as Element).closest?.('.note-layer button, .note-card')
+    touch.current = e.touches.length === 1 && !onNote ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
   }
   const onTouchEnd = (e: React.TouchEvent) => {
     const start = touch.current
@@ -358,7 +363,7 @@ export default function ReaderPage() {
       if (!mouseDown) timer = window.setTimeout(check, coarse ? 450 : 120)
     }
     const onDown = (e: MouseEvent) => {
-      if (e.button === 0 && !(e.target as Element).closest?.('.hl-bar')) mouseDown = true
+      if (e.button === 0 && !(e.target as Element).closest?.('.hl-bar, .note-layer')) mouseDown = true
     }
     const onUp = () => {
       if (!mouseDown) return
@@ -381,6 +386,8 @@ export default function ReaderPage() {
   useEffect(() => {
     setSel(null)
     setEditingId(null)
+    setEditingNoteId(null)
+    setNotes((list) => (list.some(isDraft) ? list.filter((n) => !isDraft(n)) : list))
   }, [spreadKey])
 
   const clearSelection = () => {
@@ -468,8 +475,13 @@ export default function ReaderPage() {
 
   // Tap or click a highlight to edit it (BR-5.7)
   const onViewerClick = (e: React.MouseEvent) => {
-    if (window.getSelection()?.toString()) return
     const pageEl = (e.target as HTMLElement).closest<HTMLElement>('.pdf-page')
+    if (noteMode) {
+      if (pageEl) placeNote(pageEl, e.clientX, e.clientY)
+      return
+    }
+    if (window.getSelection()?.toString()) return
+    if (editingNoteId) return // finish the open note first
     const hit = pageEl ? hitHighlight(pageEl, e.clientX, e.clientY, highlights) : null
     setEditingId(hit && !hit.id.startsWith('tmp-') ? hit.id : null)
   }
@@ -519,6 +531,162 @@ export default function ReaderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deepLinkId, pdf, highlights])
 
+  // ---------- Sticky notes (BRD 7) ----------
+  const [notes, setNotes] = useState<StickyNote[]>([])
+  const [noteMode, setNoteMode] = useState(false)
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null)
+  const lastNoteColor = useRef<NoteColor>('orange')
+
+  useEffect(() => {
+    if (!id) return
+    let cancelled = false
+    listNotes(id)
+      .then((list) => !cancelled && setNotes(list))
+      .catch(() => !cancelled && setToast({ text: "Couldn't load your notes. Reload to try again." }))
+    return () => {
+      cancelled = true
+    }
+  }, [id])
+
+  const startNoteMode = () => {
+    if (noteMode) return setNoteMode(false)
+    clearSelection()
+    setEditingId(null)
+    setPanel((p) => (isPhone ? null : p))
+    setNoteMode(true)
+  }
+
+  // Esc leaves note mode
+  useEffect(() => {
+    if (!noteMode) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setNoteMode(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [noteMode])
+
+  // A tap in note mode puts the pin there and opens an empty note beside it (BR-6.7)
+  const placeNote = (pageEl: HTMLElement, x: number, y: number) => {
+    if (!id) return
+    const r = pageEl.getBoundingClientRect()
+    const page = Number(pageEl.dataset.page)
+    const ax = clamp((x - r.left) / r.width, 0, 1)
+    const ay = clamp((y - r.top) / r.height, 0, 1)
+    const w = cardWidth(r.width) / r.width
+    const h = Math.min(250 / r.height, 0.9)
+    const gap = 44 / r.width
+    const gapY = 40 / r.height
+    // Beside the pin, on whichever side has room; on narrow pages, below it (or above near the bottom)
+    let nx: number
+    let ny: number
+    if (ax + gap + w <= 1 || ax - gap - w >= 0) {
+      nx = ax + gap + w <= 1 ? ax + gap : ax - gap - w
+      ny = clamp(ay - gapY, 0, 1 - h)
+    } else {
+      nx = clamp(ax - w / 2, 0, 1 - w)
+      ny = ay + gapY + h <= 1 ? ay + gapY : Math.max(0, ay - gapY - h)
+    }
+    const now = new Date().toISOString()
+    const draft: StickyNote = {
+      id: `draft-${Date.now()}`,
+      document_id: id,
+      color: lastNoteColor.current,
+      header: '',
+      body: '',
+      page,
+      anchor: { x: ax, y: ay },
+      note_pos: { x: nx, y: ny },
+      folded: false,
+      created_at: now,
+      updated_at: now,
+    }
+    setNoteMode(false)
+    setNotes((list) => [...list.filter((n) => !isDraft(n)), draft])
+    setEditingNoteId(draft.id)
+  }
+
+  const patchLocal = (noteId: string, patch: Partial<StickyNote>) =>
+    setNotes((list) => list.map((n) => (n.id === noteId ? { ...n, ...patch } : n)))
+
+  // Optimistic change, undone if saving fails (BR-6.12)
+  const changeNote = async (n: StickyNote, patch: NotePatch) => {
+    patchLocal(n.id, patch)
+    try {
+      await updateNote(n.id, patch)
+    } catch {
+      setNotes((list) => list.map((x) => (x.id === n.id ? n : x)))
+      setToast({ text: "Couldn't save that change to the note. Try again." })
+    }
+  }
+
+  const toNoteRow = (n: StickyNote) => ({
+    document_id: n.document_id,
+    color: n.color,
+    header: n.header,
+    body: n.body,
+    page: n.page,
+    anchor: n.anchor,
+    note_pos: n.note_pos,
+    folded: n.folded,
+  })
+
+  const restoreNote = async (n: StickyNote) => {
+    try {
+      const saved = await createNote(toNoteRow(n))
+      setNotes((list) => [...list, saved])
+      setToast(null)
+    } catch {
+      setToast({ text: "Couldn't bring it back. Try again." })
+    }
+  }
+
+  const noteHandlers: NoteHandlers = {
+    onOpen: (n) => {
+      setEditingId(null)
+      changeNote(n, { folded: false })
+    },
+    onFold: (n) => changeNote(n, { folded: true }),
+    onEdit: (n) => setEditingNoteId(n.id),
+    onColor: (n, color) => {
+      lastNoteColor.current = color
+      changeNote(n, { color })
+    },
+    onMove: (n, pos) => (isDraft(n) ? patchLocal(n.id, { note_pos: pos }) : changeNote(n, { note_pos: pos })),
+    onCancel: (n) => {
+      setEditingNoteId(null)
+      if (isDraft(n)) setNotes((list) => list.filter((x) => x.id !== n.id))
+    },
+    onSave: async (n: StickyNote, f: NoteFields) => {
+      lastNoteColor.current = f.color
+      setEditingNoteId(null)
+      // Saving folds the note into its tab (BR-6.4)
+      if (!isDraft(n)) return changeNote(n, { ...f, folded: true })
+      const tmpId = `tmp-${Date.now()}`
+      const pending = { ...n, ...f, id: tmpId, folded: true }
+      setNotes((list) => list.map((x) => (x.id === n.id ? pending : x)))
+      try {
+        const saved = await createNote(toNoteRow(pending))
+        setNotes((list) => list.map((x) => (x.id === tmpId ? saved : x)))
+      } catch {
+        // Keep what was typed: reopen it so Save can be tried again
+        setNotes((list) => list.map((x) => (x.id === tmpId ? { ...pending, id: n.id, folded: false } : x)))
+        setEditingNoteId(n.id)
+        setToast({ text: "Couldn't save the note. Check your connection and press Save again." })
+      }
+    },
+    onDelete: async (n) => {
+      setEditingNoteId(null)
+      setNotes((list) => list.filter((x) => x.id !== n.id))
+      if (isDraft(n)) return
+      try {
+        await deleteNote(n.id)
+        setToast({ text: 'Note deleted', action: { label: 'Undo', run: () => restoreNote(n) } })
+      } catch {
+        setNotes((list) => [...list, n])
+        setToast({ text: "Couldn't delete that note. Try again." })
+      }
+    },
+  }
+
   const selBox = useCallback(
     () => (viewerRef.current ? readSelection(viewerRef.current)?.box : null) ?? sel?.box ?? null,
     [sel],
@@ -553,7 +721,7 @@ export default function ReaderPage() {
 
   return (
     <div
-      className={`reader ${theme.uiDark ? 'ui-dark' : ''} ${isPhone ? 'is-phone' : ''} ${sel || editingHl ? 'hl-open' : ''}`}
+      className={`reader ${theme.uiDark ? 'ui-dark' : ''} ${isPhone ? 'is-phone' : ''} ${sel || editingHl || editingNoteId ? 'hl-open' : ''}`}
       style={{ background: theme.background }}
     >
       <header className="reader-bar">
@@ -638,6 +806,16 @@ export default function ReaderPage() {
             </>
           )}
           <button
+            className={`r-icon ${noteMode ? 'on' : ''}`}
+            title="Add a sticky note"
+            aria-label="Add note"
+            aria-pressed={noteMode}
+            onClick={startNoteMode}
+            disabled={!pdf}
+          >
+            <Icon name="sticky" size={20} />
+          </button>
+          <button
             className={`r-icon ${panel === 'notebook' ? 'on' : ''}`}
             title="Notebook"
             aria-label="Notebook"
@@ -692,7 +870,7 @@ export default function ReaderPage() {
 
         <div className="viewer-wrap">
           <div
-            className="viewer"
+            className={`viewer ${noteMode ? 'note-mode' : ''}`}
             ref={viewerRef}
             onScroll={scheduleSave}
             onTouchStart={onTouchStart}
@@ -725,12 +903,28 @@ export default function ReaderPage() {
                       baseHeight={sizes[i].h}
                       highlights={highlights.filter((h) => h.page === n)}
                       flashId={flashId}
-                    />
+                    >
+                      <StickyNotes
+                        notes={notes.filter((x) => x.page === n)}
+                        pageW={Math.floor(sizes[i].w * scale)}
+                        pageH={Math.floor(sizes[i].h * scale)}
+                        editingId={editingNoteId}
+                        {...noteHandlers}
+                      />
+                    </PdfPage>
                   ))}
                 </div>
               )
             )}
           </div>
+
+          {noteMode && (
+            <div className="note-hint" role="status">
+              <Icon name="sticky" size={16} />
+              <span>Tap the page where the note belongs</span>
+              <button onClick={() => setNoteMode(false)}>Cancel</button>
+            </div>
+          )}
 
           {/* Floating page turners, always visible (BR-4.5a) */}
           {pdf && (

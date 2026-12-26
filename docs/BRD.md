@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -108,6 +108,12 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-6.4** After it is saved, the note **folds** into a small colored tab near the pin.
 - **BR-6.5** When a note is open, a **leader line** connects it to the exact point it refers to.
 - **BR-6.6** Users can unfold, edit, move, recolor and delete notes.
+- **BR-6.7 Placing a note (Stage 3A):** a **Note** button in the reader toolbar turns on note mode (the button stays highlighted and a hint says "Tap the page where the note belongs"). The next tap on a page places the pin there and opens an empty note; note mode then switches off. Esc or tapping the Note button again cancels.
+- **BR-6.8 The open note:** a small card on the page, beside the pin (or below or above it when the page is too narrow), with the three colour buttons, a header field, a body field, and Save, Cancel and Delete. On phones the card fits within the page width. Saving with an empty header and body is not allowed. Cancelling a brand-new note removes it.
+- **BR-6.9 Folded note:** a pushpin in the note's colour at the exact point, with a small coloured tab next to it showing the start of the header. Tapping the pin or the tab unfolds the note; a Fold button folds it again. Whether a note is folded is saved, so it looks the same on every device.
+- **BR-6.10 Leader line:** while a note is open, a thin line in the note's colour runs from the card to the pin.
+- **BR-6.11 Moving:** an open note is moved by dragging its top strip; the new place is saved and stays within the page. The pin stays at its point.
+- **BR-6.12** Notes save to the account. If saving a change fails, the user sees a message and the change is undone; if saving a new note fails, it stays open with what was typed so Save can be pressed again. Deleting shows "Note deleted" with Undo.
 
 ## 8. Notebook (study view)
 
@@ -134,6 +140,7 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
   - Tapping an entry opens the book at that page and flashes the highlight (BR-7.3).
   - Friendly messages when there are no highlights yet, or nothing matches the filters.
   - Searching sticky notes and summaries joins this search when those features arrive (Phases 3 and 4).
+- **BR-7.9 Sticky notes in the Notebook (Stage 3B):** the reader's Notebook panel and the Notebook page also list sticky notes, in their own sections Critical, New & Important and Do Not Forget, after the highlight sections. Each entry shows the header, the body (up to 3 lines) and the page. Section chips, book and chapter filters, sorting and search (header and body) work for notes as for highlights. Tapping a note opens the book at that page, unfolds the note and shows its leader line (BR-7.4).
 
 ## 9. Chapter summaries
 
@@ -223,8 +230,8 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 0 | Repo, app scaffold, Supabase setup, login, Admin creates users | ✅ Done |
 | 1 | Library and upload, reader (single/double page), themes, resume and Pause, first deploy | ✅ Done |
 | 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | ✅ Done |
-| 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | Stage 2A ✅ · Stage 2B ✅ (pushed) · Stage 2C built, awaiting your check |
-| 3 | Sticky notes (pin, fold, leader line, open from notebook) | Planned |
+| 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | ✅ Done |
+| 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | Stage 3A built, awaiting your check |
 | 4 | Chapter summaries, search, export | Planned |
 | 5 | Ambient sounds and mood presets | Planned |
 | 6 | Phone and tablet polish, PWA install, final deploy | Planned |
@@ -247,3 +254,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.9 | 2026-12-26 | BR-5.7: every highlight shows its pin, not only commented ones. |
 | 1.10 | 2026-12-26 | BR-5.7 decided: the pin appears only on highlights that have a comment (replaces 1.9). |
 | 1.11 | 2026-12-26 | Stage 2B done and pushed. Stage 2C started; added BR-7.8 (Notebook page for all books). |
+| 1.12 | 2026-12-26 | Phase 2 done and pushed. Phase 3 split into stages 3A and 3B; added BR-6.7–6.12 (placing, editing, folding, leader line, moving and saving notes) and BR-7.9 (notes in the Notebook). |

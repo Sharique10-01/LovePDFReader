@@ -47,6 +47,13 @@ const paths = {
       <path d="M5 15V6a2 2 0 0 1 2-2h9" />
     </>
   ),
+  sticky: (
+    <>
+      <path d="M5 4h14a1 1 0 0 1 1 1v9l-6 6H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
+      <path d="M14 20v-5a1 1 0 0 1 1-1h5" />
+    </>
+  ),
+  fold: <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />,
   comment: <path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12z" />,
   chevronLeft: <path d="m15 18-6-6 6-6" />,
   chevronRight: <path d="m9 18 6-6-6-6" />,
