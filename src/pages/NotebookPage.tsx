@@ -2,29 +2,46 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon'
 import { listAllHighlights, type NotebookItem } from '../lib/highlights'
-import { HIGHLIGHT_COLORS, type HighlightColor } from '../lib/highlightColors'
+import { listAllNotes, type NotebookNote } from '../lib/notes'
+import { HIGHLIGHT_COLORS } from '../lib/highlightColors'
+import { SECTIONS, hlSection, hlY, noteSection, noteY, plural, type Section } from '../lib/notebookSections'
 import Pin from '../reader/Pin'
 import './notebook.css'
 
 type Sort = 'page' | 'newest'
+type Item = { kind: 'hl'; v: NotebookItem } | { kind: 'note'; v: NotebookNote }
 
 const norm = (s: string) => s.toLocaleLowerCase()
+const sectionOf = (it: Item) => (it.kind === 'hl' ? hlSection(it.v) : noteSection(it.v))
+const yOf = (it: Item) => (it.kind === 'hl' ? hlY(it.v) : noteY(it.v))
+const textOf = (it: Item) =>
+  it.kind === 'hl' ? [it.v.text, it.v.comment ?? ''] : [it.v.header, it.v.body]
 
-/** All highlights from every book, filtered and grouped by section (BR-7.8). */
+function Dot({ s }: { s: Section }) {
+  return <span className={`nbp-dot ${s.kind === 'note' ? 'square' : ''}`} style={{ background: s.swatch }} />
+}
+
+/** All highlights and sticky notes from every book, filtered and grouped by section (BR-7.8, BR-7.9). */
 export default function NotebookPage() {
   const navigate = useNavigate()
-  const [items, setItems] = useState<NotebookItem[] | null>(null)
+  const [items, setItems] = useState<Item[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [book, setBook] = useState('all')
   const [chapter, setChapter] = useState('all')
-  const [color, setColor] = useState<HighlightColor | 'all'>('all')
+  const [section, setSection] = useState('all')
   const [sort, setSort] = useState<Sort>('page')
 
   useEffect(() => {
     let cancelled = false
-    listAllHighlights()
-      .then((list) => !cancelled && setItems(list))
+    Promise.all([listAllHighlights(), listAllNotes()])
+      .then(([hls, notes]) => {
+        if (cancelled) return
+        setItems([
+          ...hls.map((v) => ({ kind: 'hl' as const, v })),
+          ...notes.map((v) => ({ kind: 'note' as const, v })),
+        ])
+      })
       .catch(() => !cancelled && setError("Couldn't load your notebook. Check your connection and reload."))
     return () => {
       cancelled = true
@@ -33,61 +50,80 @@ export default function NotebookPage() {
 
   const books = useMemo(() => {
     const m = new Map<string, string>()
-    for (const h of items ?? []) m.set(h.document_id, h.book_title)
+    for (const it of items ?? []) m.set(it.v.document_id, it.v.book_title)
     return [...m].map(([id, title]) => ({ id, title })).sort((a, b) => a.title.localeCompare(b.title))
   }, [items])
 
   const chapters = useMemo(() => {
     if (book === 'all') return []
     const m = new Map<string, number>()
-    for (const h of items ?? []) {
-      if (h.document_id === book && h.chapter) m.set(h.chapter, Math.min(m.get(h.chapter) ?? Infinity, h.page))
+    for (const { v } of items ?? []) {
+      if (v.document_id === book && v.chapter) m.set(v.chapter, Math.min(m.get(v.chapter) ?? Infinity, v.page))
     }
     return [...m].sort((a, b) => a[1] - b[1]).map(([c]) => c)
   }, [items, book])
 
-  // Everything except the colour filter, so the chips can show how many of each there are
+  // Everything except the section filter, so the chips can show how many of each there are
   const base = useMemo(() => {
     const q = norm(query.trim())
     return (items ?? []).filter(
-      (h) =>
-        (book === 'all' || h.document_id === book) &&
-        (chapter === 'all' || h.chapter === chapter) &&
-        (!q || norm(h.text).includes(q) || (h.comment && norm(h.comment).includes(q))),
+      (it) =>
+        (book === 'all' || it.v.document_id === book) &&
+        (chapter === 'all' || it.v.chapter === chapter) &&
+        (!q || textOf(it).some((t) => norm(t).includes(q))),
     )
   }, [items, query, book, chapter])
 
   const counts = useMemo(() => {
     const c: Record<string, number> = {}
-    for (const h of base) c[h.color] = (c[h.color] ?? 0) + 1
+    for (const it of base) c[sectionOf(it)] = (c[sectionOf(it)] ?? 0) + 1
     return c
   }, [base])
 
-  const sections = HIGHLIGHT_COLORS.filter((c) => color === 'all' || c.id === color)
-    .map((c) => ({
-      ...c,
+  const sections = SECTIONS.filter((s) => section === 'all' || s.id === section)
+    .map((s) => ({
+      ...s,
       items: base
-        .filter((h) => h.color === c.id)
+        .filter((it) => sectionOf(it) === s.id)
         .sort((a, b) =>
           sort === 'newest'
-            ? b.created_at.localeCompare(a.created_at)
-            : a.book_title.localeCompare(b.book_title) || a.page - b.page || (a.rects[0]?.y ?? 0) - (b.rects[0]?.y ?? 0),
+            ? b.v.created_at.localeCompare(a.v.created_at)
+            : a.v.book_title.localeCompare(b.v.book_title) || a.v.page - b.v.page || yOf(a) - yOf(b),
         ),
     }))
     .filter((s) => s.items.length > 0)
+  const firstNote = sections.find((s) => s.kind === 'note')
 
-  const filtered = query.trim() !== '' || book !== 'all' || chapter !== 'all' || color !== 'all'
+  const filtered = query.trim() !== '' || book !== 'all' || chapter !== 'all' || section !== 'all'
   const clearFilters = () => {
     setQuery('')
     setBook('all')
     setChapter('all')
-    setColor('all')
+    setSection('all')
   }
 
+  const nHl = items?.filter((it) => it.kind === 'hl').length ?? 0
+  const nNotes = (items?.length ?? 0) - nHl
   const subtitle =
     items && items.length > 0
-      ? `${items.length} highlight${items.length === 1 ? '' : 's'} across ${books.length} book${books.length === 1 ? '' : 's'}`
-      : 'Everything you highlight, sorted into sections'
+      ? `${[nHl && plural(nHl, 'highlight'), nNotes && plural(nNotes, 'note')].filter(Boolean).join(' and ')} across ${plural(books.length, 'book')}`
+      : 'Everything you highlight or note, sorted into sections'
+
+  const open = (it: Item) =>
+    navigate(`/read/${it.v.document_id}?${it.kind === 'hl' ? 'hl' : 'note'}=${it.v.id}`)
+
+  const chip = (s: Section) => (
+    <button
+      key={s.id}
+      className={section === s.id ? 'on' : ''}
+      onClick={() => setSection(section === s.id ? 'all' : s.id)}
+      aria-pressed={section === s.id}
+      aria-label={`${s.label} ${s.kind === 'note' ? 'notes' : 'highlights'}`}
+    >
+      <Dot s={s} />
+      {s.label} <span className="nbp-n">{counts[s.id] ?? 0}</span>
+    </button>
+  )
 
   return (
     <div className="page notebook-page">
@@ -115,7 +151,8 @@ export default function NotebookPage() {
           </div>
           <h3>Your notebook is empty</h3>
           <p className="muted">
-            Open a book, select some text and pick a colour. Each highlight lands here, in its section.
+            Open a book, select some text and pick a colour, or pin a sticky note on a page. Each one lands here, in its
+            section.
           </p>
           <Link className="btn primary" to="/" style={{ marginTop: 8 }}>
             Go to library
@@ -130,8 +167,8 @@ export default function NotebookPage() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search highlights and comments"
-                aria-label="Search highlights and comments"
+                placeholder="Search highlights, comments and notes"
+                aria-label="Search highlights, comments and notes"
               />
               {query && (
                 <button className="icon-btn" onClick={() => setQuery('')} aria-label="Clear search">
@@ -182,20 +219,13 @@ export default function NotebookPage() {
           </div>
 
           <div className="nbp-chips" role="group" aria-label="Show section">
-            <button className={color === 'all' ? 'on' : ''} onClick={() => setColor('all')} aria-pressed={color === 'all'}>
+            <button className={section === 'all' ? 'on' : ''} onClick={() => setSection('all')} aria-pressed={section === 'all'}>
               All <span className="nbp-n">{base.length}</span>
             </button>
-            {HIGHLIGHT_COLORS.map((c) => (
-              <button
-                key={c.id}
-                className={color === c.id ? 'on' : ''}
-                onClick={() => setColor(color === c.id ? 'all' : c.id)}
-                aria-pressed={color === c.id}
-              >
-                <span className="nbp-dot" style={{ background: c.swatch }} />
-                {c.label} <span className="nbp-n">{counts[c.id] ?? 0}</span>
-              </button>
-            ))}
+            {SECTIONS.filter((s) => s.kind === 'hl').map(chip)}
+            <span className="chip-break" aria-hidden="true" />
+            <span className="nbp-chip-group">Notes</span>
+            {SECTIONS.filter((s) => s.kind === 'note').map(chip)}
           </div>
 
           {sections.length === 0 ? (
@@ -212,33 +242,33 @@ export default function NotebookPage() {
             <div className="nbp-sections">
               {sections.map((s) => (
                 <section key={s.id} className="nbp-section">
+                  {s === firstNote && <div className="nbp-group">Sticky notes</div>}
                   <h2>
-                    <span className="nbp-dot" style={{ background: s.swatch }} />
+                    <Dot s={s} />
                     {s.label}
                     <span className="nbp-n">{s.items.length}</span>
                   </h2>
                   <ul className="nbp-list">
-                    {s.items.map((h) => (
-                      <li key={h.id}>
-                        <button
-                          className={`nbp-entry nbp-${h.color}`}
-                          onClick={() => navigate(`/read/${h.document_id}?hl=${h.id}`)}
-                        >
-                          <span className="nbp-text">{h.text}</span>
-                          {h.comment && (
-                            <span className="nbp-comment">
-                              <Pin color={h.color} size={16} />
-                              {h.comment}
-                            </span>
-                          )}
-                          <span className="nbp-meta">
-                            <span className="nbp-book">{h.book_title}</span>
-                            <span>
-                              p. {h.page}
-                              {h.chapter && <> · {h.chapter}</>}
-                            </span>
-                          </span>
-                        </button>
+                    {s.items.map((it) => (
+                      <li key={it.v.id}>
+                        {it.kind === 'hl' ? (
+                          <button className={`nbp-entry nbp-${it.v.color}`} onClick={() => open(it)}>
+                            <span className="nbp-text">{it.v.text}</span>
+                            {it.v.comment && (
+                              <span className="nbp-comment">
+                                <Pin color={it.v.color} size={16} />
+                                {it.v.comment}
+                              </span>
+                            )}
+                            <Meta it={it} />
+                          </button>
+                        ) : (
+                          <button className={`nbp-entry nbp-note nbp-note-${it.v.color}`} onClick={() => open(it)}>
+                            {it.v.header && <span className="nbp-note-head">{it.v.header}</span>}
+                            {it.v.body && <span className="nbp-text">{it.v.body}</span>}
+                            <Meta it={it} />
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -249,5 +279,17 @@ export default function NotebookPage() {
         </>
       )}
     </div>
+  )
+}
+
+function Meta({ it }: { it: Item }) {
+  return (
+    <span className="nbp-meta">
+      <span className="nbp-book">{it.v.book_title}</span>
+      <span>
+        p. {it.v.page}
+        {it.v.chapter && <> · {it.v.chapter}</>}
+      </span>
+    </span>
   )
 }

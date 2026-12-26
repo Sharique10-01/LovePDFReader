@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.12 |
+| Version | 1.13 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -140,7 +140,7 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
   - Tapping an entry opens the book at that page and flashes the highlight (BR-7.3).
   - Friendly messages when there are no highlights yet, or nothing matches the filters.
   - Searching sticky notes and summaries joins this search when those features arrive (Phases 3 and 4).
-- **BR-7.9 Sticky notes in the Notebook (Stage 3B):** the reader's Notebook panel and the Notebook page also list sticky notes, in their own sections Critical, New & Important and Do Not Forget, after the highlight sections. Each entry shows the header, the body (up to 3 lines) and the page. Section chips, book and chapter filters, sorting and search (header and body) work for notes as for highlights. Tapping a note opens the book at that page, unfolds the note and shows its leader line (BR-7.4).
+- **BR-7.9 Sticky notes in the Notebook (Stage 3B):** the reader's Notebook panel and the Notebook page also list sticky notes, in their own sections Critical, New & Important and Do Not Forget, after the highlight sections. Each entry shows the header, the body (up to 3 lines) and the page. Section chips, book and chapter filters, sorting and search (header and body) work for notes as for highlights. Tapping a note opens the book at that page, unfolds the note, scrolls it into view, flashes it and shows its leader line (BR-7.4). Highlight and note sections share names (e.g. Critical), so note chips and sections are marked as notes with a square swatch under a "Sticky notes" heading. A note records the chapter it was placed in, like a highlight.
 
 ## 9. Chapter summaries
 
@@ -217,7 +217,7 @@ Reference: the approved design preview (claude.ai artifact *LovePDFReader UI pre
 | `reading_progress` | Last page and position per user and PDF |
 | `reading_sessions` | Start, end, duration and pages per session |
 | `highlights` | Color/section, text, page, position rectangles, comment |
-| `sticky_notes` | Color/section, header, body, page, anchor point, note position, folded state |
+| `sticky_notes` | Color/section, header, body, page, chapter, anchor point, note position, folded state |
 | `chapter_summaries` | Chapter or concept, page range, summary text |
 | `user_preferences` | Theme, custom theme, page mode, sounds |
 
@@ -231,7 +231,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1 | Library and upload, reader (single/double page), themes, resume and Pause, first deploy | ✅ Done |
 | 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | ✅ Done |
 | 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | ✅ Done |
-| 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | Stage 3A built, awaiting your check |
+| 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | Stage 3A ✅ (pushed) · Stage 3B built, awaiting your check |
 | 4 | Chapter summaries, search, export | Planned |
 | 5 | Ambient sounds and mood presets | Planned |
 | 6 | Phone and tablet polish, PWA install, final deploy | Planned |
@@ -255,3 +255,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.10 | 2026-12-26 | BR-5.7 decided: the pin appears only on highlights that have a comment (replaces 1.9). |
 | 1.11 | 2026-12-26 | Stage 2B done and pushed. Stage 2C started; added BR-7.8 (Notebook page for all books). |
 | 1.12 | 2026-12-26 | Phase 2 done and pushed. Phase 3 split into stages 3A and 3B; added BR-6.7–6.12 (placing, editing, folding, leader line, moving and saving notes) and BR-7.9 (notes in the Notebook). |
+| 1.13 | 2026-12-26 | Stage 3A done and pushed. Stage 3B started; BR-7.9 detailed (note sections marked as notes, flash on open); sticky notes gain a chapter (migration 0004). |

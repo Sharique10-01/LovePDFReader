@@ -59,7 +59,7 @@ export default function ReaderPage() {
   const { profile } = useAuth()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const openedFromNotebook = useRef(searchParams.has('hl'))
+  const openedFromNotebook = useRef(searchParams.has('hl') || searchParams.has('note'))
   const { prefs, update, hasSaved } = usePreferences(profile?.id)
 
   const [doc, setDoc] = useState<DocumentRow | null>(null)
@@ -504,7 +504,7 @@ export default function ReaderPage() {
     let clearTimer: number | undefined
     // The page may still be loading: wait for the highlight to appear, then centre it
     const poll = window.setInterval(() => {
-      const el = viewerRef.current?.querySelector('.hl.flash')
+      const el = viewerRef.current?.querySelector('.hl.flash, .note-wrap.flash .note-card')
       if (el || ++tries > 40) {
         window.clearInterval(poll)
         el?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' })
@@ -536,12 +536,17 @@ export default function ReaderPage() {
   const [noteMode, setNoteMode] = useState(false)
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null)
   const lastNoteColor = useRef<NoteColor>('orange')
+  const notesLoaded = useRef(false)
 
   useEffect(() => {
     if (!id) return
     let cancelled = false
     listNotes(id)
-      .then((list) => !cancelled && setNotes(list))
+      .then((list) => {
+        if (cancelled) return
+        notesLoaded.current = true
+        setNotes(list)
+      })
       .catch(() => !cancelled && setToast({ text: "Couldn't load your notes. Reload to try again." }))
     return () => {
       cancelled = true
@@ -593,6 +598,7 @@ export default function ReaderPage() {
       header: '',
       body: '',
       page,
+      chapter: chapterFor(page),
       anchor: { x: ax, y: ay },
       note_pos: { x: nx, y: ny },
       folded: false,
@@ -624,6 +630,7 @@ export default function ReaderPage() {
     header: n.header,
     body: n.body,
     page: n.page,
+    chapter: n.chapter ?? null,
     anchor: n.anchor,
     note_pos: n.note_pos,
     folded: n.folded,
@@ -686,6 +693,31 @@ export default function ReaderPage() {
       }
     },
   }
+
+  // Notebook: open a note at its page, unfold it and flash it (BR-7.4, BR-7.9)
+  const goToNote = (n: StickyNote) => {
+    goTo(n.page)
+    setEditingId(null)
+    if (n.folded) changeNote(n, { folded: false })
+    if (flashId === n.id) {
+      setFlashId(null)
+      window.setTimeout(() => setFlashId(n.id), 30)
+    } else setFlashId(n.id)
+    if (winW < 900) setPanel(null)
+  }
+
+  // Opened from the Notebook page (?note=<id>)
+  const noteLinkId = searchParams.get('note')
+  useEffect(() => {
+    if (!noteLinkId || !pdf || !notesLoaded.current) return
+    const n = notes.find((x) => x.id === noteLinkId)
+    setSearchParams({}, { replace: true })
+    if (!n) return
+    restorePos.current = null
+    setToast(null)
+    goToNote(n)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noteLinkId, pdf, notes])
 
   const selBox = useCallback(
     () => (viewerRef.current ? readSelection(viewerRef.current)?.box : null) ?? sel?.box ?? null,
@@ -909,6 +941,7 @@ export default function ReaderPage() {
                         pageW={Math.floor(sizes[i].w * scale)}
                         pageH={Math.floor(sizes[i].h * scale)}
                         editingId={editingNoteId}
+                        flashId={flashId}
                         {...noteHandlers}
                       />
                     </PdfPage>
@@ -956,7 +989,13 @@ export default function ReaderPage() {
         {isPhone && panel && <div className="sheet-scrim" onClick={() => setPanel(null)} aria-hidden="true" />}
 
         {panel === 'notebook' && (
-          <NotebookPanel highlights={highlights} onGo={goToHighlight} onClose={() => setPanel(null)} />
+          <NotebookPanel
+            highlights={highlights}
+            notes={notes}
+            onGo={goToHighlight}
+            onGoNote={goToNote}
+            onClose={() => setPanel(null)}
+          />
         )}
 
         {panel === 'settings' && (

@@ -14,6 +14,8 @@ export interface StickyNote {
   header: string
   body: string
   page: number
+  /** Chapter the note was placed in, from the table of contents (null before migration 0004) */
+  chapter?: string | null
   /** Where the pin goes in */
   anchor: NotePoint
   /** Top-left corner of the open card */
@@ -23,7 +25,7 @@ export interface StickyNote {
   updated_at: string
 }
 
-export type NewStickyNote = Pick<StickyNote, 'document_id' | 'color' | 'header' | 'body' | 'page' | 'anchor' | 'note_pos' | 'folded'>
+export type NewStickyNote = Pick<StickyNote, 'document_id' | 'color' | 'header' | 'body' | 'page' | 'chapter' | 'anchor' | 'note_pos' | 'folded'>
 
 export const NOTE_COLORS: { id: NoteColor; label: string; swatch: string }[] = [
   { id: 'orange', label: 'Critical', swatch: '#f97316' },
