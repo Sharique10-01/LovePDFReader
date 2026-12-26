@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -90,7 +90,7 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-5.4** Highlights stay correctly positioned at any zoom, page mode, theme or device.
 - **BR-5.5** Users can change a highlight's color (moving it to another section), add or edit its comment, or delete it.
 - **BR-5.6** After text is selected, a small bar appears just above the selection with the 4 colours (each labelled with its section) and Copy. On phones the bar sits at the bottom of the screen so it never fights the phone's own selection menu. A highlight is saved immediately; there is no Save step.
-- **BR-5.7** Tapping an existing highlight opens the same bar with its colour ticked, plus Comment and Delete. Highlights are drawn under the text as soft colour bands, so text stays readable and selectable in every lighting theme.
+- **BR-5.7** Tapping an existing highlight opens the same bar with its colour ticked, plus Comment and Delete. Highlights are drawn under the text as soft colour bands, so text stays readable and selectable in every lighting theme. A highlight with a comment shows a small **pushpin** (like 📌) in the highlight's own colour at the end of its first line; tapping the pin opens the highlight and its comment. The Notebook marks commented entries with the same pin.
 - **BR-5.8** Highlights save to the account, so they appear on every device. If saving fails, the user sees a message and the highlight is removed rather than silently lost later.
 
 ## 7. Sticky notes
@@ -236,3 +236,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.5 | 2026-12-26 | Stage 2 done. Stage 3 (reader redesign) built; added DS-8a with the reader details, including the phone oversized-page fix. |
 | 1.6 | 2026-12-26 | Phase 1 and the redesign done and deployed. Phase 2 split into stages 2A–2C; added BR-5.6–5.8 (colour bar, editing a highlight, saving). |
 | 1.7 | 2026-12-26 | Stage 2A done and pushed. Stage 2B started; added BR-7.7 (Notebook panel in the reader). |
+| 1.8 | 2026-12-26 | BR-5.7: a commented highlight shows a pushpin in its own colour instead of a dot; tapping the pin opens it. |

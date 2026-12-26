@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import { pdfjs, type PDFDocumentProxy } from '../lib/pdf'
 import { pageFilter, type Theme } from '../lib/themes'
 import type { Highlight } from '../lib/highlightColors'
+import Pin from './Pin'
+import { pinAnchor } from './selection'
 
 interface Props {
   pdf: PDFDocumentProxy
@@ -21,6 +23,8 @@ interface Props {
  * One PDF page: canvas (the picture), theme tint overlays, and a transparent text layer
  * on top so text can be selected, with highlights drawn as colour bands underneath it.
  */
+const PIN_SIZE = 20
+
 export default function PdfPage({ pdf, pageNumber, scale, theme, baseWidth, baseHeight, highlights, flashId }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
@@ -99,13 +103,11 @@ export default function PdfPage({ pdf, pageNumber, scale, theme, baseWidth, base
           {highlights
             .filter((h) => h.comment && h.rects.length)
             .map((h) => {
-              const r = h.rects[0]
+              const a = pinAnchor(h)
               return (
-                <span
-                  key={`${h.id}-c`}
-                  className={`hl-has-note hl-${h.color}`}
-                  style={{ left: `${(r.x + r.w) * 100}%`, top: `${r.y * 100}%` }}
-                />
+                <span key={`${h.id}-c`} className="hl-pin" style={{ left: `${a.x * 100}%`, top: `${a.y * 100}%` }}>
+                  <Pin color={h.color} size={PIN_SIZE} />
+                </span>
               )
             })}
         </div>

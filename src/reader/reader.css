@@ -296,11 +296,8 @@
 .hl-layer.dark .hl-blue { background: #1f3f8f; }
 .hl.flash { animation: hl-flash 0.7s ease 3; }
 @keyframes hl-flash { 50% { box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.6); } }
-.hl-has-note { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-30%, -40%); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
-.hl-has-note.hl-red { background: #ef4444; }
-.hl-has-note.hl-yellow { background: #eab308; }
-.hl-has-note.hl-green { background: #22c55e; }
-.hl-has-note.hl-blue { background: #3b82f6; }
+.hl-pin { position: absolute; width: 20px; height: 20px; transform: translate(-14.6%, -85.4%); filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35)); }
+.hl-pin svg { display: block; }
 
 .hl-bar {
   position: fixed;
@@ -436,7 +433,7 @@
 .nb-blue { --nb-c: #3b82f6; }
 .nb-text { font-family: var(--font-serif); font-size: 14.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .nb-comment { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-.nb-comment svg { flex: none; margin-top: 2px; color: var(--muted); }
+.nb-comment svg { flex: none; margin-top: 0; }
 .nb-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nb-empty { padding: 28px 28px 36px; text-align: center; color: var(--ink-3); }
 .nb-empty h4 { font-size: 15px; font-weight: 700; color: var(--ink); margin: 14px 0 6px; }

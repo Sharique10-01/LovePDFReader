@@ -1,4 +1,5 @@
 import type { Highlight, HlRect } from '../lib/highlightColors'
+import { PIN_TIP } from './Pin'
 
 export interface Box {
   left: number
@@ -112,7 +113,15 @@ export function highlightBox(root: HTMLElement, h: Highlight): Box | null {
   }
 }
 
-/** The highlight under a click or tap, if any (the newest wins when they overlap). */
+/** Where a commented highlight's pin goes: needle tip at the end of its first line. */
+export function pinAnchor(h: Highlight) {
+  const r = h.rects[0]
+  return { x: r.x + r.w, y: r.y + r.h * 0.35 }
+}
+
+const PIN_PX = 20
+
+/** The highlight under a click or tap, if any (the newest wins when they overlap). Its pin counts too. */
 export function hitHighlight(pageEl: HTMLElement, clientX: number, clientY: number, list: Highlight[]) {
   const page = Number(pageEl.dataset.page)
   const pr = pageEl.getBoundingClientRect()
@@ -122,6 +131,15 @@ export function hitHighlight(pageEl: HTMLElement, clientX: number, clientY: numb
   for (let i = list.length - 1; i >= 0; i--) {
     const h = list[i]
     if (h.page !== page) continue
+    if (h.comment && h.rects.length) {
+      // The pin sits up and to the right of its tip; give it a generous touch area
+      const a = pinAnchor(h)
+      const px = (clientX - pr.left) - a.x * pr.width
+      const py = (clientY - pr.top) - a.y * pr.height
+      const tipX = (PIN_TIP.x / 24) * PIN_PX
+      const tipY = (PIN_TIP.y / 24) * PIN_PX
+      if (px >= -tipX - 6 && px <= PIN_PX - tipX + 6 && py >= -tipY - 6 && py <= PIN_PX - tipY + 4) return h
+    }
     if (h.rects.some((r) => x >= r.x - slack && x <= r.x + r.w + slack && y >= r.y - slack && y <= r.y + r.h + slack))
       return h
   }

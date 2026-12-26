@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import Icon from '../components/Icon'
+import Pin from './Pin'
 import { HIGHLIGHT_COLORS, type Highlight, type HighlightColor } from '../lib/highlightColors'
 
 interface Props {
@@ -25,7 +26,7 @@ function Entry({ h, onGo }: { h: Highlight; onGo: (h: Highlight) => void }) {
         <span className="nb-text">{h.text}</span>
         {h.comment && (
           <span className="nb-comment">
-            <Icon name="comment" size={13} />
+            <Pin color={h.color} size={16} />
             {h.comment}
           </span>
         )}
