@@ -9,6 +9,7 @@ import { resolveTheme } from '../lib/themes'
 import { createHighlights, deleteHighlight, listHighlights, updateHighlight } from '../lib/highlights'
 import type { Highlight, HighlightColor } from '../lib/highlightColors'
 import HighlightBar from './HighlightBar'
+import NotebookPanel from './NotebookPanel'
 import { highlightBox, hitHighlight, readSelection, type SelInfo } from './selection'
 import PdfPage from './PdfPage'
 import TocPanel from './TocPanel'
@@ -62,7 +63,7 @@ export default function ReaderPage() {
   const [page, setPage] = useState(1)
   const [pageInput, setPageInput] = useState('1')
   const [toc, setToc] = useState<TocItem[] | null>(null)
-  const [panel, setPanel] = useState<'toc' | 'settings' | null>(null)
+  const [panel, setPanel] = useState<'toc' | 'notebook' | 'settings' | null>(null)
   // Phones open fit-to-width so text is as large as possible (DS-8)
   const [fit, setFit] = useState<Fit>(() => (window.innerWidth < PHONE_MAX ? 'width' : 'page'))
   const [customScale, setCustomScale] = useState(1)
@@ -467,6 +468,37 @@ export default function ReaderPage() {
     setEditingId(hit && !hit.id.startsWith('tmp-') ? hit.id : null)
   }
 
+  // Notebook: jump to a highlight, scroll it into view and flash it (BR-7.3)
+  const [flashId, setFlashId] = useState<string | null>(null)
+  const goToHighlight = (h: Highlight) => {
+    goTo(h.page)
+    setEditingId(null)
+    if (flashId === h.id) {
+      // Same one again: restart the flash
+      setFlashId(null)
+      window.setTimeout(() => setFlashId(h.id), 30)
+    } else setFlashId(h.id)
+    if (winW < 900) setPanel(null)
+  }
+  useEffect(() => {
+    if (!flashId) return
+    let tries = 0
+    let clearTimer: number | undefined
+    // The page may still be loading: wait for the highlight to appear, then centre it
+    const poll = window.setInterval(() => {
+      const el = viewerRef.current?.querySelector('.hl.flash')
+      if (el || ++tries > 40) {
+        window.clearInterval(poll)
+        el?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' })
+        clearTimer = window.setTimeout(() => setFlashId(null), 2600)
+      }
+    }, 100)
+    return () => {
+      window.clearInterval(poll)
+      window.clearTimeout(clearTimer)
+    }
+  }, [flashId])
+
   const selBox = useCallback(
     () => (viewerRef.current ? readSelection(viewerRef.current)?.box : null) ?? sel?.box ?? null,
     [sel],
@@ -586,6 +618,15 @@ export default function ReaderPage() {
             </>
           )}
           <button
+            className={`r-icon ${panel === 'notebook' ? 'on' : ''}`}
+            title="Notebook"
+            aria-label="Notebook"
+            aria-pressed={panel === 'notebook'}
+            onClick={() => setPanel(panel === 'notebook' ? null : 'notebook')}
+          >
+            <Icon name="notebook" size={20} />
+          </button>
+          <button
             className={`r-icon ${panel === 'toc' ? 'on' : ''}`}
             title="Contents"
             aria-label="Contents"
@@ -663,6 +704,7 @@ export default function ReaderPage() {
                       baseWidth={sizes[i].w}
                       baseHeight={sizes[i].h}
                       highlights={highlights.filter((h) => h.page === n)}
+                      flashId={flashId}
                     />
                   ))}
                 </div>
@@ -698,6 +740,10 @@ export default function ReaderPage() {
         </div>
 
         {isPhone && panel && <div className="sheet-scrim" onClick={() => setPanel(null)} aria-hidden="true" />}
+
+        {panel === 'notebook' && (
+          <NotebookPanel highlights={highlights} onGo={goToHighlight} onClose={() => setPanel(null)} />
+        )}
 
         {panel === 'settings' && (
           <ThemePanel

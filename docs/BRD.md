@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -120,6 +120,13 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-7.4** Clicking a sticky note opens the PDF at that page, unfolds the note and shows its leader line.
 - **BR-7.5** Filter by PDF, section and chapter. Sort by page or by date.
 - **BR-7.6** Search across all of a user's highlights, notes and summaries.
+- **BR-7.7 Notebook panel in the reader (Stage 2B):** a Notebook button in the reader toolbar opens a panel (a bottom sheet on phones) with this book's highlights:
+  - Filter chips: All, plus one per section with its count. "All" shows the four sections as groups, in the order Critical, Do Not Forget, Something New, Remember This.
+  - Sort by page (default) or newest first.
+  - Each entry shows the colour, the highlighted text (up to 3 lines), its comment if any, and "p. N · chapter".
+  - Tapping an entry turns to that page, scrolls the highlight into view and flashes it (BR-7.3). On phones the sheet closes so the page can be seen.
+  - With no highlights yet, the panel explains how to make one.
+  - Only one side panel (Contents, Notebook, Lighting) is open at a time.
 
 ## 9. Chapter summaries
 
@@ -209,7 +216,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 0 | Repo, app scaffold, Supabase setup, login, Admin creates users | ✅ Done |
 | 1 | Library and upload, reader (single/double page), themes, resume and Pause, first deploy | ✅ Done |
 | 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | ✅ Done |
-| 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | Stage 2A built, awaiting your check |
+| 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | Stage 2A ✅ (pushed) · Stage 2B built, awaiting your check |
 | 3 | Sticky notes (pin, fold, leader line, open from notebook) | Planned |
 | 4 | Chapter summaries, search, export | Planned |
 | 5 | Ambient sounds and mood presets | Planned |
@@ -228,3 +235,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.4 | 2026-12-26 | Redesign Stage 1 done. Stage 2 started; DS-7 detailed: per-book more menu for Rename/Delete, sort remembered per device, upload placeholder, chapter on the Continue card deferred. |
 | 1.5 | 2026-12-26 | Stage 2 done. Stage 3 (reader redesign) built; added DS-8a with the reader details, including the phone oversized-page fix. |
 | 1.6 | 2026-12-26 | Phase 1 and the redesign done and deployed. Phase 2 split into stages 2A–2C; added BR-5.6–5.8 (colour bar, editing a highlight, saving). |
+| 1.7 | 2026-12-26 | Stage 2A done and pushed. Stage 2B started; added BR-7.7 (Notebook panel in the reader). |
