@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -56,6 +56,11 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-4.7** Opening a PDF on any device resumes at the last saved position.
 - **BR-4.8** A **Pause** button ends the reading session, saves the position immediately, and records reading time.
 - **BR-4.9** Reading sessions (start, end, duration, pages) are stored per user and PDF for future stats.
+
+### 5.2a Page turning and full window (Stage R2)
+
+- **BR-4.10 Page-flip animation:** in double-page mode, Next swings a sheet of paper from the right-hand page over the spine like a real book (about 0.65 s, with light across the paper and a soft shadow), while the new pages show underneath; Previous swings it from the left. The sheet is plain paper in the theme's colour, not a copy of the page, so the turn starts at once and stays smooth. It plays for Next/Previous from the buttons, arrow keys and swipes, not for jumps (Contents, Notebook, typing a page number). It is skipped when the pages are zoomed so they scroll, when going to or from the cover, and when the device asks for reduced motion. Single-page mode turns without animation.
+- **BR-4.11 Full window:** a **Full window** button in the reader toolbar (and the F key) hides the toolbar, the progress bar and the phone page bar so only the book shows, using the browser's full screen where it can. The page turners stay, faded until used. A small "Exit full window" button appears when the mouse moves or the screen is tapped near the top, and Esc also exits. Panels close on entering.
 
 ### 5.3 Lighting and color themes
 - **BR-4.10** Themes are colored, not only black and white. Presets:
@@ -251,6 +256,7 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | ✅ Done |
 | 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | ✅ Done |
 | 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | Stage 4A ✅ · Stage 4B ✅ (pushed) · Stage 4C built, awaiting your check |
+| R2 | Reading extras: page-flip animation in double-page mode (BR-4.10) and full window mode (BR-4.11) | In progress |
 | 5 | Ambient sounds and mood presets | Planned |
 | 6 | Phone and tablet polish, PWA install, final deploy | Planned |
 
@@ -279,3 +285,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.16 | 2026-12-26 | Added BR-5.7a: tapping a highlight shows its text, colour, section and comment in the bar. Toolbar zoom moves into the Lighting panel below 1360 px wide to make room for the Summaries button. |
 | 1.17 | 2026-12-26 | Stage 4A done and pushed. Stage 4B started; added BR-7.10 (summaries on the Notebook page and in its search). |
 | 1.18 | 2026-12-26 | Stage 4B done and pushed. Stage 4C started; added BR-9.2–9.5 (export button, contents, Markdown file, printable revision sheet). |
+| 1.19 | 2026-12-26 | Stage 4C built. Added stage R2 with BR-4.10 (page-flip animation in double-page mode, a plain paper sheet so it is smooth) and BR-4.11 (full window mode). |

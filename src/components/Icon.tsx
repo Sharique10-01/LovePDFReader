@@ -59,6 +59,8 @@ const paths = {
       <path d="M8 8h8M8 12h8M8 16h5" />
     </>
   ),
+  expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+  shrink: <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />,
   fold: <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />,
   comment: <path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12z" />,
   chevronLeft: <path d="m15 18-6-6 6-6" />,

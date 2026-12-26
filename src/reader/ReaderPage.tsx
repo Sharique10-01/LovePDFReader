@@ -15,6 +15,7 @@ import HighlightBar from './HighlightBar'
 import NotebookPanel from './NotebookPanel'
 import { highlightBox, hitHighlight, readSelection, type SelInfo } from './selection'
 import PdfPage from './PdfPage'
+import PageFlip, { type FlipState } from './PageFlip'
 import TocPanel from './TocPanel'
 import SummariesPanel from './SummariesPanel'
 import ThemePanel from './ThemePanel'
@@ -80,6 +81,9 @@ export default function ReaderPage() {
   const [viewer, setViewer] = useState({ w: 0, h: 0 })
   const [winW, setWinW] = useState(window.innerWidth)
   const [toast, setToast] = useState<Toast | null>(null)
+  // Full window: only the book shows (BR-4.11)
+  const [full, setFull] = useState(false)
+  const [exitShown, setExitShown] = useState(false)
 
   const viewerRef = useRef<HTMLDivElement>(null)
   const restorePos = useRef<number | null>(null)
@@ -201,14 +205,40 @@ export default function ReaderPage() {
   // ---------- Navigation (BR-4.5) ----------
   const goTo = useCallback((p: number) => setPage(clamp(Math.round(p), 1, numPages || 1)), [numPages])
 
+  // ---------- Page-flip animation (BR-4.10) ----------
+  const [flip, setFlip] = useState<FlipState | null>(null)
+  const flipId = useRef(0)
+
+  /** A sheet of paper swings over the spine from the page being turned; the new pages show at once. */
+  const startFlip = (dir: 'next' | 'prev', target: number[]) => {
+    const el = viewerRef.current
+    if (mode !== 'double' || spread.length !== 2 || target.length !== 2 || !el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) return // zoomed in
+    const p = el.querySelector<HTMLElement>(`.pdf-page[data-page="${dir === 'next' ? spread[1] : spread[0]}"]`)
+    if (!p) return
+    flipId.current += 1
+    // Placed on the screen, not in the spread: the spread is rebuilt while the new pages load
+    const r = p.getBoundingClientRect()
+    setFlip({ id: flipId.current, dir, rect: { left: r.left, top: r.top, width: r.width, height: r.height } })
+  }
+  const endFlip = useCallback(() => setFlip(null), [])
+
   const next = useCallback(() => {
     const last = spread[spread.length - 1]
-    if (last < numPages) setPage(last + 1)
-  }, [spread, numPages])
+    if (last >= numPages) return
+    startFlip('next', spreadOf(last + 1, mode, numPages))
+    setPage(last + 1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spread, numPages, mode])
 
   const prev = useCallback(() => {
     const first = spread[0]
-    if (first > 1) setPage(spreadOf(first - 1, mode, numPages)[0])
+    if (first <= 1) return
+    const target = spreadOf(first - 1, mode, numPages)
+    startFlip('prev', target)
+    setPage(target[0])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spread, mode, numPages])
 
   useEffect(() => setPageInput(String(spread[0] ?? 1)), [spread])
@@ -219,12 +249,16 @@ export default function ReaderPage() {
       if (tag === 'INPUT' || tag === 'TEXTAREA' || session.paused) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown') next()
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev()
+      else if (e.key === 'f' || e.key === 'F') {
+        if (!e.ctrlKey && !e.metaKey && !e.altKey) toggleFull()
+      } else if (e.key === 'Escape' && full && !document.fullscreenElement) setFull(false)
       else if (e.key === 'Home') goTo(1)
       else if (e.key === 'End') goTo(numPages)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [next, prev, goTo, numPages, session.paused])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [next, prev, goTo, numPages, session.paused, full])
 
   // Swipe on touch screens (only when the page isn't zoomed wider than the screen)
   const touch = useRef<{ x: number; y: number } | null>(null)
@@ -297,6 +331,46 @@ export default function ReaderPage() {
     const t = window.setTimeout(() => setToast(null), 4000)
     return () => window.clearTimeout(t)
   }, [toast])
+
+  // ---------- Full window (BR-4.11) ----------
+  function toggleFull() {
+    setFull((on) => {
+      if (on) {
+        if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+        return false
+      }
+      setPanel(null)
+      // The browser's own full screen where it can (not on iPhone); the layout hides the bars either way
+      document.documentElement.requestFullscreen?.().catch(() => {})
+      return true
+    })
+  }
+  // Leaving the browser's full screen (Esc, swipe) also leaves full window
+  useEffect(() => {
+    const onChange = () => !document.fullscreenElement && setFull(false)
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+  // Show "Exit full window" briefly when the mouse moves or the top of the screen is tapped
+  const exitTimer = useRef<number | undefined>(undefined)
+  const revealExit = () => {
+    setExitShown(true)
+    window.clearTimeout(exitTimer.current)
+    exitTimer.current = window.setTimeout(() => setExitShown(false), 2500)
+  }
+  useEffect(() => {
+    if (!full) return
+    const onMove = (e: MouseEvent) => e.movementX || e.movementY ? revealExit() : undefined
+    const onTouch = (e: TouchEvent) => e.touches[0] && e.touches[0].clientY < 90 && revealExit()
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('touchstart', onTouch)
+    revealExit()
+    return () => {
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('touchstart', onTouch)
+      window.clearTimeout(exitTimer.current)
+    }
+  }, [full])
 
   // ---------- Pause (BR-4.8) ----------
   const onPause = async () => {
@@ -757,7 +831,7 @@ export default function ReaderPage() {
 
   return (
     <div
-      className={`reader ${theme.uiDark ? 'ui-dark' : ''} ${isPhone ? 'is-phone' : ''} ${sel || editingHl || editingNoteId ? 'hl-open' : ''}`}
+      className={`reader ${theme.uiDark ? 'ui-dark' : ''} ${isPhone ? 'is-phone' : ''} ${sel || editingHl || editingNoteId ? 'hl-open' : ''} ${full ? 'full' : ''}`}
       style={{ background: theme.background }}
     >
       <header className="reader-bar">
@@ -886,6 +960,15 @@ export default function ReaderPage() {
             onClick={() => setPanel(panel === 'settings' ? null : 'settings')}
           >
             <Icon name="sun" size={20} />
+          </button>
+          <button
+            className="r-icon"
+            title="Full window (F)"
+            aria-label="Full window"
+            onClick={toggleFull}
+            disabled={!pdf}
+          >
+            <Icon name="expand" size={20} />
           </button>
           <button
             className="pause-btn"
@@ -1102,6 +1185,14 @@ export default function ReaderPage() {
           onDelete={() => removeHighlight(editingHl)}
           onClose={() => setEditingId(null)}
         />
+      )}
+
+      {flip && <PageFlip flip={flip} theme={theme} onDone={endFlip} />}
+
+      {full && (
+        <button className={`full-exit ${exitShown ? 'show' : ''}`} onClick={toggleFull} onFocus={revealExit}>
+          <Icon name="shrink" size={16} /> Exit full window
+        </button>
       )}
 
       {toast && (

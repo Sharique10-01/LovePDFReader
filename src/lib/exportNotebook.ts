@@ -98,7 +98,7 @@ export function toMarkdown(nb: BookNotebook): string {
 }
 
 /** A file name that works on every system. */
-export const safeFileName = (name: string) => name.replace(/[\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'notebook'
+export const safeFileName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'notebook'
 
 export function downloadText(fileName: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }))
