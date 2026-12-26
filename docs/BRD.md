@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -59,8 +59,8 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 
 ### 5.2a Full window (Stage R2)
 
-- **BR-4.10** *(Removed in v1.20: the page-turn animation was tried and dropped; pages change instantly.)*
-- **BR-4.11 Full window:** a **Full window** button in the reader toolbar (and the F key) hides the toolbar, the progress bar and the phone page bar so only the book shows, using the browser's full screen where it can. The page turners stay, faded until used. A small "Exit full window" button appears when the mouse moves or the screen is tapped near the top, and Esc also exits. Panels close on entering.
+- *A page-turn animation was tried in v1.19 and removed in v1.20; pages change instantly.*
+- **BR-4.18 Full window:** a **Full window** button in the reader toolbar (and the F key) hides the toolbar, the progress bar and the phone page bar so only the book shows, using the browser's full screen where it can. The page turners stay, faded until used. A small "Exit full window" button appears when the mouse moves or the screen is tapped near the top, and Esc also exits. Panels close on entering. On phones the Full window button is in the Lighting panel (View), to keep the toolbar uncrowded.
 
 ### 5.3 Lighting and color themes
 - **BR-4.10** Themes are colored, not only black and white. Presets:
@@ -78,6 +78,15 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-4.15** Mix several sounds with individual volume sliders.
 - **BR-4.16** Mood presets by reading type, e.g. *Novel – Cozy*, *Study – Focus*, *Fantasy – Mystic*.
 - **BR-4.17** Sound choices are remembered per user. Only free, royalty-free (CC0 or Pixabay licence) audio is used.
+- **BR-4.19 How the sounds are made:** every sound is generated in the browser (Web Audio), so there are no audio files to host or license and it works offline. Any sound can later be replaced by a CC0 recording without changing the panel.
+- **BR-4.20 Sounds panel (Stage 5A):** a **Sounds** button in the reader toolbar opens a panel listing the seven sounds. Each has an on/off switch and its own volume slider; there is a master volume and a **Stop all** button. Nothing plays until the user turns a sound on (BR-4.14 "off by default"); browsers require that first tap anyway. Sounds fade in and out (about 1 s) rather than starting or stopping abruptly. The toolbar button shows when something is playing.
+- **BR-4.21 When sounds stop:** sounds fade out on **Pause** and resume when reading continues; they stop when leaving the reader, and quieten while the browser tab is hidden. The mix (which sounds are on, each volume, master volume) is saved in the user's preferences and restored next time, but restored sounds wait for a tap ("Resume sounds") rather than starting on their own.
+- **BR-4.22 Mood presets (Stage 5B):** preset cards at the top of the Sounds panel, each setting a sound mix and a matching lighting theme in one tap:
+  - **Novel – Cozy:** Fireplace + soft Rain, *Warm Night Light*
+  - **Study – Focus:** Rain + Café murmur, *Study Focus*
+  - **Fantasy – Mystic:** Forest + Night crickets + Soft piano, *Dusk*
+  - **Seaside:** Ocean + a little wind, *Ocean*
+  Tapping the active preset again turns its sounds off (the theme stays). Changing any slider afterwards shows the mix as "Custom". Presets are remembered like any other mix.
 
 ## 6. Highlighters
 
@@ -255,9 +264,9 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | ✅ Done |
 | 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | ✅ Done |
 | 3 | Sticky notes, in 2 stages:<br>**Stage 3A:** sticky notes on the page (Note mode, pin, card with header and body, fold, leader line, move, recolour, delete)<br>**Stage 3B:** sticky notes in the Notebook panel and Notebook page, with search, and opening a note from the notebook | ✅ Done |
-| 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | Stage 4A ✅ · Stage 4B ✅ (pushed) · Stage 4C built, awaiting your check |
-| R2 | Reading extras: full window mode (BR-4.11) | Built, awaiting your check |
-| 5 | Ambient sounds and mood presets | Planned |
+| 4 | Chapter summaries, search and export, in 3 stages:<br>**Stage 4A:** Summaries panel in the reader (chapters pre-filled from the contents, add concepts, write and format summaries, page range, last edited)<br>**Stage 4B:** summaries on the Notebook page and in its search (BR-7.6)<br>**Stage 4C:** export a book's notebook as Markdown and as a printable revision sheet (BR-9.1) | ✅ Done (pushed) |
+| R2 | Reading extras: full window mode (BR-4.18) | ✅ Done (pushed) |
+| 5 | Ambient sounds and mood presets, in 2 stages:<br>**Stage 5A:** sound engine and Sounds panel (seven generated sounds, per-sound and master volume, fades, stop on Pause and on leaving, mix remembered) (BR-4.19 to 4.21)<br>**Stage 5B:** mood presets that set sounds and theme together (BR-4.22) | Stage 5A built, awaiting your check |
 | 6 | Phone and tablet polish, PWA install, final deploy | Planned |
 
 ---
@@ -287,3 +296,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.18 | 2026-12-26 | Stage 4B done and pushed. Stage 4C started; added BR-9.2–9.5 (export button, contents, Markdown file, printable revision sheet). |
 | 1.19 | 2026-12-26 | Stage 4C built. Added stage R2 with BR-4.10 (page-flip animation in double-page mode, a plain paper sheet so it is smooth) and BR-4.11 (full window mode). |
 | 1.20 | 2026-12-26 | Removed the page-turn animation (BR-4.10) at the user's request; Stage R2 is now full window mode only. |
+| 1.21 | 2026-12-26 | Phase 4 and R2 pushed. Full window renumbered BR-4.18 (BR-4.10/4.11 are themes). Phase 5 planned in 2 stages: BR-4.19 (generated sounds), BR-4.20 (Sounds panel), BR-4.21 (when sounds stop, remembered mix), BR-4.22 (mood presets). |

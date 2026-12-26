@@ -15,6 +15,8 @@ import HighlightBar from './HighlightBar'
 import NotebookPanel from './NotebookPanel'
 import { highlightBox, hitHighlight, readSelection, type SelInfo } from './selection'
 import PdfPage from './PdfPage'
+import SoundsPanel from './SoundsPanel'
+import { useAmbient } from './useAmbient'
 import TocPanel from './TocPanel'
 import SummariesPanel from './SummariesPanel'
 import ThemePanel from './ThemePanel'
@@ -63,7 +65,7 @@ export default function ReaderPage() {
   const openedFromNotebook = useRef(searchParams.has('hl') || searchParams.has('note') || searchParams.has('summary'))
   // Opened from the Notebook page on a summary (?summary=<id>): show it in the Summaries panel (BR-7.10)
   const [summaryLink] = useState(() => searchParams.get('summary'))
-  const { prefs, update, hasSaved } = usePreferences(profile?.id)
+  const { prefs, update, hasSaved, loaded: prefsLoaded } = usePreferences(profile?.id)
 
   const [doc, setDoc] = useState<DocumentRow | null>(null)
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
@@ -72,7 +74,7 @@ export default function ReaderPage() {
   const [page, setPage] = useState(1)
   const [pageInput, setPageInput] = useState('1')
   const [toc, setToc] = useState<TocItem[] | null>(null)
-  const [panel, setPanel] = useState<'toc' | 'notebook' | 'summaries' | 'settings' | null>(() => (searchParams.has('summary') ? 'summaries' : null))
+  const [panel, setPanel] = useState<'toc' | 'notebook' | 'summaries' | 'settings' | 'sounds' | null>(() => (searchParams.has('summary') ? 'summaries' : null))
   // Phones open fit-to-width so text is as large as possible (DS-8)
   const [fit, setFit] = useState<Fit>(() => (window.innerWidth < PHONE_MAX ? 'width' : 'page'))
   const [customScale, setCustomScale] = useState(1)
@@ -80,7 +82,7 @@ export default function ReaderPage() {
   const [viewer, setViewer] = useState({ w: 0, h: 0 })
   const [winW, setWinW] = useState(window.innerWidth)
   const [toast, setToast] = useState<Toast | null>(null)
-  // Full window: only the book shows (BR-4.11)
+  // Full window: only the book shows (BR-4.18)
   const [full, setFull] = useState(false)
   const [exitShown, setExitShown] = useState(false)
 
@@ -92,6 +94,8 @@ export default function ReaderPage() {
   const ready = !!pdf
   const numPages = pdf?.numPages ?? 0
   const session = useReadingSession(id, ready, page)
+  // Ambient sounds (BR-4.20, BR-4.21)
+  const ambient = useAmbient(prefs.sounds, prefsLoaded, (m) => update({ sounds: m }), session.paused)
 
   // ---------- Load document + resume position (BR-4.7) ----------
   useEffect(() => {
@@ -305,7 +309,7 @@ export default function ReaderPage() {
     return () => window.clearTimeout(t)
   }, [toast])
 
-  // ---------- Full window (BR-4.11) ----------
+  // ---------- Full window (BR-4.18) ----------
   function toggleFull() {
     setFull((on) => {
       if (on) {
@@ -926,6 +930,15 @@ export default function ReaderPage() {
             <Icon name="list" size={20} />
           </button>
           <button
+            className={`r-icon ${panel === 'sounds' ? 'on' : ''} ${ambient.playing ? 'playing' : ''} ${ambient.waiting ? 'waiting' : ''}`}
+            title={ambient.playing ? 'Sounds (playing)' : 'Sounds'}
+            aria-label="Sounds"
+            aria-pressed={panel === 'sounds'}
+            onClick={() => setPanel(panel === 'sounds' ? null : 'sounds')}
+          >
+            <Icon name="sound" size={20} />
+          </button>
+          <button
             className={`r-icon ${panel === 'settings' ? 'on' : ''}`}
             title="Lighting & layout"
             aria-label="Lighting and layout"
@@ -934,15 +947,17 @@ export default function ReaderPage() {
           >
             <Icon name="sun" size={20} />
           </button>
-          <button
-            className="r-icon"
-            title="Full window (F)"
-            aria-label="Full window"
-            onClick={toggleFull}
-            disabled={!pdf}
-          >
-            <Icon name="expand" size={20} />
-          </button>
+          {!isPhone && (
+            <button
+              className="r-icon"
+              title="Full window (F)"
+              aria-label="Full window"
+              onClick={toggleFull}
+              disabled={!pdf}
+            >
+              <Icon name="expand" size={20} />
+            </button>
+          )}
           <button
             className="pause-btn"
             onClick={onPause}
@@ -1092,6 +1107,19 @@ export default function ReaderPage() {
           />
         )}
 
+        {panel === 'sounds' && (
+          <SoundsPanel
+            mix={ambient.mix}
+            waiting={ambient.waiting}
+            onResume={ambient.resume}
+            onToggle={ambient.toggle}
+            onVol={ambient.setVol}
+            onMaster={ambient.setMaster}
+            onStopAll={ambient.stopAll}
+            onClose={() => setPanel(null)}
+          />
+        )}
+
         {panel === 'settings' && (
           <ThemePanel
             themeId={prefs.theme}
@@ -1108,6 +1136,7 @@ export default function ReaderPage() {
             onCustom={(c) => update({ custom_theme: c })}
             onPageMode={(m) => update({ page_mode: m })}
             onClose={() => setPanel(null)}
+            onFull={isPhone ? toggleFull : undefined}
           />
         )}
       </div>

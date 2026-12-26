@@ -19,6 +19,8 @@ interface Props {
   onCustom: (c: CustomTheme) => void
   onPageMode: (m: PageMode) => void
   onClose: () => void
+  /** On phones Full window lives here instead of in the toolbar */
+  onFull?: () => void
 }
 
 /** What the paper and ink look like in a theme, for the swatch preview. */
@@ -143,6 +145,15 @@ export default function ThemePanel(props: Props) {
                 Double page
               </button>
             </div>
+          </section>
+        )}
+
+        {props.onFull && (
+          <section className="panel-section">
+            <h4>View</h4>
+            <button className="btn" onClick={props.onFull}>
+              <Icon name="expand" size={18} /> Full window
+            </button>
           </section>
         )}
 
