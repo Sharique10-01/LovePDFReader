@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { pdfjs, type PDFDocumentProxy } from '../lib/pdf'
 import { pageFilter, type Theme } from '../lib/themes'
+import type { Highlight } from '../lib/highlightColors'
 
 interface Props {
   pdf: PDFDocumentProxy
@@ -10,13 +11,17 @@ interface Props {
   /** Page size at scale 1, so the box has the right size before rendering finishes */
   baseWidth: number
   baseHeight: number
+  /** This page's highlights (BR-5.4) */
+  highlights?: Highlight[]
+  /** A highlight to flash briefly, e.g. after jumping to it from the notebook */
+  flashId?: string | null
 }
 
 /**
  * One PDF page: canvas (the picture), theme tint overlays, and a transparent text layer
- * on top so text can be selected (needed for highlighting in Phase 2).
+ * on top so text can be selected, with highlights drawn as colour bands underneath it.
  */
-export default function PdfPage({ pdf, pageNumber, scale, theme, baseWidth, baseHeight }: Props) {
+export default function PdfPage({ pdf, pageNumber, scale, theme, baseWidth, baseHeight, highlights, flashId }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
 
@@ -80,6 +85,31 @@ export default function PdfPage({ pdf, pageNumber, scale, theme, baseWidth, base
       <canvas ref={canvasRef} style={{ width: '100%', height: '100%', filter: pageFilter(theme) }} />
       {theme.tint && <div className="tint" style={{ background: theme.tint, mixBlendMode: 'multiply' }} />}
       {theme.lift && <div className="tint" style={{ background: theme.lift, mixBlendMode: 'screen' }} />}
+      {highlights && highlights.length > 0 && (
+        <div className={`hl-layer ${theme.dark ? 'dark' : ''}`} aria-hidden="true">
+          {highlights.map((h) =>
+            h.rects.map((r, i) => (
+              <div
+                key={`${h.id}-${i}`}
+                className={`hl hl-${h.color} ${flashId === h.id ? 'flash' : ''}`}
+                style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%`, width: `${r.w * 100}%`, height: `${r.h * 100}%` }}
+              />
+            )),
+          )}
+          {highlights
+            .filter((h) => h.comment && h.rects.length)
+            .map((h) => {
+              const r = h.rects[0]
+              return (
+                <span
+                  key={`${h.id}-c`}
+                  className={`hl-has-note hl-${h.color}`}
+                  style={{ left: `${(r.x + r.w) * 100}%`, top: `${r.y * 100}%` }}
+                />
+              )
+            })}
+        </div>
+      )}
       <div ref={textRef} className="textLayer" />
     </div>
   )

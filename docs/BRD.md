@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Approved for build |
 | Last updated | 2026-12-20 |
 
@@ -89,6 +89,9 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-5.3** Each highlight stores: text, color/section, page number, chapter (if known), position on the page, created date, and an optional comment.
 - **BR-5.4** Highlights stay correctly positioned at any zoom, page mode, theme or device.
 - **BR-5.5** Users can change a highlight's color (moving it to another section), add or edit its comment, or delete it.
+- **BR-5.6** After text is selected, a small bar appears just above the selection with the 4 colours (each labelled with its section) and Copy. On phones the bar sits at the bottom of the screen so it never fights the phone's own selection menu. A highlight is saved immediately; there is no Save step.
+- **BR-5.7** Tapping an existing highlight opens the same bar with its colour ticked, plus Comment and Delete. Highlights are drawn under the text as soft colour bands, so text stays readable and selectable in every lighting theme.
+- **BR-5.8** Highlights save to the account, so they appear on every device. If saving fails, the user sees a message and the highlight is removed rather than silently lost later.
 
 ## 7. Sticky notes
 
@@ -204,9 +207,9 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Repo, app scaffold, Supabase setup, login, Admin creates users | ✅ Done |
-| 1 | Library and upload, reader (single/double page), themes, resume and Pause, first deploy | In progress |
-| 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | Stage 1 ✅ · Stage 2 ✅ · Stage 3 built, awaiting your check |
-| 2 | Highlighters and notebook with jump-to-highlight | Planned |
+| 1 | Library and upload, reader (single/double page), themes, resume and Pause, first deploy | ✅ Done |
+| 1R | **UI redesign to the approved Quiet Shelf design (section 12a)**, in 3 stages, each verified before the next:<br>**Stage 1:** design foundation (colours, fonts, icons), new navigation (desktop top bar, phone tab bar), sign-in and admin restyle<br>**Stage 2:** library redesign (Continue reading card, cover grid, sort, phone layout)<br>**Stage 3:** reader redesign (toolbar, lighting panel, phone fit-to-width, bottom page bar) and fix of the oversized page on phones | ✅ Done |
+| 2 | Highlighters and notebook with jump-to-highlight, in 3 stages:<br>**Stage 2A:** highlighting in the reader (select text, colour bar, highlights drawn on the page, tap one to recolour, comment or delete)<br>**Stage 2B:** Notebook panel in the reader (the book's highlights grouped by section, tap to jump and flash)<br>**Stage 2C:** Notebook page for all books (filter by book, section and chapter; sort by page or date; search highlight text and comments) | Stage 2A built, awaiting your check |
 | 3 | Sticky notes (pin, fold, leader line, open from notebook) | Planned |
 | 4 | Chapter summaries, search, export | Planned |
 | 5 | Ambient sounds and mood presets | Planned |
@@ -224,3 +227,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.3 | 2026-12-26 | Approved the Quiet Shelf visual design (new section 12a). Added phase 1R, a 3-stage UI redesign; phone reader fits page width by default (DS-8). |
 | 1.4 | 2026-12-26 | Redesign Stage 1 done. Stage 2 started; DS-7 detailed: per-book more menu for Rename/Delete, sort remembered per device, upload placeholder, chapter on the Continue card deferred. |
 | 1.5 | 2026-12-26 | Stage 2 done. Stage 3 (reader redesign) built; added DS-8a with the reader details, including the phone oversized-page fix. |
+| 1.6 | 2026-12-26 | Phase 1 and the redesign done and deployed. Phase 2 split into stages 2A–2C; added BR-5.6–5.8 (colour bar, editing a highlight, saving). |

@@ -6,6 +6,10 @@ import { downloadPdf, getDocument, getProgress, markOpened, saveProgress, type D
 import { closePdf, getToc, loadPdf, type PDFDocumentProxy, type TocItem } from '../lib/pdf'
 import { usePreferences, type PageMode } from '../lib/preferences'
 import { resolveTheme } from '../lib/themes'
+import { createHighlights, deleteHighlight, listHighlights, updateHighlight } from '../lib/highlights'
+import type { Highlight, HighlightColor } from '../lib/highlightColors'
+import HighlightBar from './HighlightBar'
+import { highlightBox, hitHighlight, readSelection, type SelInfo } from './selection'
 import PdfPage from './PdfPage'
 import TocPanel from './TocPanel'
 import ThemePanel from './ThemePanel'
@@ -17,6 +21,11 @@ const GAP = 4 // px between pages in a spread (the "book spine")
 const PHONE_MAX = 700 // below this width: phone layout (DS-8)
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
+
+interface Toast {
+  text: string
+  action?: { label: string; run: () => void }
+}
 
 /** Pages shown together. Double mode is laid out like a printed book: cover alone, then 2-3, 4-5... (BR-4.2) */
 function spreadOf(page: number, mode: PageMode, numPages: number): number[] {
@@ -60,7 +69,7 @@ export default function ReaderPage() {
   const [sizes, setSizes] = useState<{ w: number; h: number }[] | null>(null)
   const [viewer, setViewer] = useState({ w: 0, h: 0 })
   const [winW, setWinW] = useState(window.innerWidth)
-  const [toast, setToast] = useState<string | null>(null)
+  const [toast, setToast] = useState<Toast | null>(null)
 
   const viewerRef = useRef<HTMLDivElement>(null)
   const restorePos = useRef<number | null>(null)
@@ -94,7 +103,7 @@ export default function ReaderPage() {
         setPage(start)
         if (progress && (progress.page > 1 || progress.position > 0)) {
           restorePos.current = progress.position
-          setToast(`Welcome back! Resumed at page ${start}.`)
+          setToast({ text: `Welcome back! Resumed at page ${start}.` })
         }
         setPdf(loaded)
         markOpened(id)
@@ -300,6 +309,173 @@ export default function ReaderPage() {
     return current
   }, [flatToc, first])
 
+  const chapterFor = (p: number) => {
+    let c: string | null = null
+    for (const x of flatToc) {
+      if (x.page <= p) c = x.title
+      else break
+    }
+    return c
+  }
+
+  // ---------- Highlights (BR-5) ----------
+  const [highlights, setHighlights] = useState<Highlight[]>([])
+  const [sel, setSel] = useState<SelInfo | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const editingHl = highlights.find((h) => h.id === editingId) ?? null
+
+  useEffect(() => {
+    if (!id) return
+    let cancelled = false
+    listHighlights(id)
+      .then((list) => !cancelled && setHighlights(list))
+      .catch(() => !cancelled && setToast({ text: "Couldn't load your highlights. Reload to try again." }))
+    return () => {
+      cancelled = true
+    }
+  }, [id])
+
+  // Show the colour bar once a selection settles: when the mouse is released, or on touch once the handles stop moving.
+  useEffect(() => {
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    let timer: number | undefined
+    let mouseDown = false
+    const check = () => {
+      const root = viewerRef.current
+      const info = root ? readSelection(root) : null
+      setSel(info)
+      if (info) setEditingId(null)
+    }
+    const onChange = () => {
+      window.clearTimeout(timer)
+      if (!mouseDown) timer = window.setTimeout(check, coarse ? 450 : 120)
+    }
+    const onDown = (e: MouseEvent) => {
+      if (e.button === 0 && !(e.target as Element).closest?.('.hl-bar')) mouseDown = true
+    }
+    const onUp = () => {
+      if (!mouseDown) return
+      mouseDown = false
+      window.clearTimeout(timer)
+      timer = window.setTimeout(check, 10)
+    }
+    document.addEventListener('selectionchange', onChange)
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('mouseup', onUp)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('selectionchange', onChange)
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('mouseup', onUp)
+    }
+  }, [])
+
+  // A new page closes the bar
+  useEffect(() => {
+    setSel(null)
+    setEditingId(null)
+  }, [spreadKey])
+
+  const clearSelection = () => {
+    window.getSelection()?.removeAllRanges()
+    setSel(null)
+  }
+
+  const toRow = (h: Highlight) => ({
+    document_id: h.document_id,
+    color: h.color,
+    text: h.text,
+    page: h.page,
+    rects: h.rects,
+    chapter: h.chapter,
+    comment: h.comment,
+  })
+
+  // Saved straight away, shown before the server answers; removed again if saving fails (BR-5.8)
+  const addHighlight = async (color: HighlightColor) => {
+    if (!sel || !id) return
+    const now = new Date().toISOString()
+    const temp: Highlight[] = sel.parts.map((p, i) => ({
+      id: `tmp-${Date.now()}-${i}`,
+      document_id: id,
+      color,
+      text: p.text,
+      page: p.page,
+      rects: p.rects,
+      chapter: chapterFor(p.page),
+      comment: null,
+      created_at: now,
+      updated_at: now,
+    }))
+    const tempIds = new Set(temp.map((t) => t.id))
+    clearSelection()
+    setHighlights((list) => [...list, ...temp])
+    try {
+      const saved = await createHighlights(temp.map(toRow))
+      setHighlights((list) => [...list.filter((h) => !tempIds.has(h.id)), ...saved])
+    } catch {
+      setHighlights((list) => list.filter((h) => !tempIds.has(h.id)))
+      setToast({ text: "Couldn't save that highlight. Check your connection and try again." })
+    }
+  }
+
+  const changeHighlight = async (h: Highlight, patch: Partial<Pick<Highlight, 'color' | 'comment'>>) => {
+    setHighlights((list) => list.map((x) => (x.id === h.id ? { ...x, ...patch } : x)))
+    try {
+      await updateHighlight(h.id, patch)
+    } catch {
+      setHighlights((list) => list.map((x) => (x.id === h.id ? h : x)))
+      setToast({ text: "Couldn't save that change. Try again." })
+    }
+  }
+
+  const restoreHighlight = async (h: Highlight) => {
+    try {
+      const saved = await createHighlights([toRow(h)])
+      setHighlights((list) => [...list, ...saved])
+      setToast(null)
+    } catch {
+      setToast({ text: "Couldn't bring it back. Try again." })
+    }
+  }
+
+  const removeHighlight = async (h: Highlight) => {
+    setEditingId(null)
+    setHighlights((list) => list.filter((x) => x.id !== h.id))
+    try {
+      await deleteHighlight(h.id)
+      setToast({ text: 'Highlight deleted', action: { label: 'Undo', run: () => restoreHighlight(h) } })
+    } catch {
+      setHighlights((list) => [...list, h])
+      setToast({ text: "Couldn't delete that highlight. Try again." })
+    }
+  }
+
+  const copyText = (text: string) => {
+    navigator.clipboard?.writeText(text).then(
+      () => setToast({ text: 'Copied' }),
+      () => setToast({ text: "Couldn't copy" }),
+    )
+    clearSelection()
+  }
+
+  // Tap or click a highlight to edit it (BR-5.7)
+  const onViewerClick = (e: React.MouseEvent) => {
+    if (window.getSelection()?.toString()) return
+    const pageEl = (e.target as HTMLElement).closest<HTMLElement>('.pdf-page')
+    const hit = pageEl ? hitHighlight(pageEl, e.clientX, e.clientY, highlights) : null
+    setEditingId(hit && !hit.id.startsWith('tmp-') ? hit.id : null)
+  }
+
+  const selBox = useCallback(
+    () => (viewerRef.current ? readSelection(viewerRef.current)?.box : null) ?? sel?.box ?? null,
+    [sel],
+  )
+  const editBox = useCallback(
+    () => (viewerRef.current && editingHl ? highlightBox(viewerRef.current, editingHl) : null),
+    [editingHl],
+  )
+
   const askPage = () => {
     const v = window.prompt(`Go to page (1–${numPages}):`, String(first))
     const n = Number(v)
@@ -325,7 +501,7 @@ export default function ReaderPage() {
 
   return (
     <div
-      className={`reader ${theme.uiDark ? 'ui-dark' : ''} ${isPhone ? 'is-phone' : ''}`}
+      className={`reader ${theme.uiDark ? 'ui-dark' : ''} ${isPhone ? 'is-phone' : ''} ${sel || editingHl ? 'hl-open' : ''}`}
       style={{ background: theme.background }}
     >
       <header className="reader-bar">
@@ -460,6 +636,7 @@ export default function ReaderPage() {
             onScroll={scheduleSave}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
+            onClick={onViewerClick}
           >
             {!pdf ? (
               <div className="reader-loading">
@@ -485,6 +662,7 @@ export default function ReaderPage() {
                       theme={theme}
                       baseWidth={sizes[i].w}
                       baseHeight={sizes[i].h}
+                      highlights={highlights.filter((h) => h.page === n)}
                     />
                   ))}
                 </div>
@@ -561,9 +739,40 @@ export default function ReaderPage() {
         </div>
       )}
 
+      {sel && !session.paused && (
+        <HighlightBar
+          mode="new"
+          isPhone={isPhone}
+          getBox={selBox}
+          onColor={addHighlight}
+          onCopy={() => copyText(sel.text)}
+          onClose={clearSelection}
+        />
+      )}
+      {editingHl && !sel && !session.paused && (
+        <HighlightBar
+          key={editingHl.id}
+          mode="edit"
+          color={editingHl.color}
+          comment={editingHl.comment}
+          isPhone={isPhone}
+          getBox={editBox}
+          onColor={(c) => changeHighlight(editingHl, { color: c })}
+          onCopy={() => copyText(editingHl.text)}
+          onComment={(t) => changeHighlight(editingHl, { comment: t || null })}
+          onDelete={() => removeHighlight(editingHl)}
+          onClose={() => setEditingId(null)}
+        />
+      )}
+
       {toast && (
-        <div className="toast" role="status">
-          {toast}
+        <div className={`toast ${sel || editingHl ? 'raised' : ''}`} role="status">
+          {toast.text}
+          {toast.action && (
+            <button className="toast-action" onClick={toast.action.run}>
+              {toast.action.label}
+            </button>
+          )}
         </div>
       )}
 
