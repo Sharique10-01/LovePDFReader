@@ -30,3 +30,4 @@ dist-ssr
 
 # Design preview canvas source (published as an artifact)
 .design-preview/
+.harness/

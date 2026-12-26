@@ -247,25 +247,3 @@ a { color: var(--accent); }
 .account-card { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding: 28px 20px; }
 .account-card .avatar { width: 64px; height: 64px; font-size: 24px; margin-bottom: 8px; cursor: default; }
 .account-card strong { font-size: 18px; }
-
-/* ============================================================
-   Library (restyled fully in redesign Stage 2)
-   ============================================================ */
-.library { min-height: calc(100vh - 60px); }
-.library.dragging { outline: 3px dashed var(--accent); outline-offset: -8px; border-radius: 16px; }
-.library-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
-.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1.5rem 1.25rem; }
-.book { display: flex; flex-direction: column; gap: 0.6rem; }
-.cover { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: var(--shadow); transition: transform 0.2s ease, box-shadow 0.2s ease; }
-.cover:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-.cover img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-.cover-blank { height: 100%; display: grid; place-items: center; color: var(--muted); font-weight: 700; letter-spacing: 2px; }
-.cover .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0, 0, 0, 0.12); }
-.cover .progress > div { height: 100%; background: var(--accent); }
-.book-info { display: flex; flex-direction: column; gap: 2px; }
-.book-title { color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.book-title:hover { color: var(--accent); }
-.book-actions { display: flex; gap: 0.35rem; margin-top: 0.35rem; }
-@media (max-width: 500px) {
-  .book-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-}

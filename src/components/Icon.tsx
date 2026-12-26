@@ -73,6 +73,18 @@ const paths = {
     </>
   ),
   check: <path d="M20 6 9 17l-5-5" />,
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1.3" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+      <circle cx="19" cy="12" r="1.3" fill="currentColor" />
+    </>
+  ),
+  shelf: (
+    <>
+      <path d="M4 19h16M6 19V5h3v14M11 19V8h3v11M16.5 19l-1.5-11 3-.5 1.5 11" />
+    </>
+  ),
   database: (
     <>
       <ellipse cx="12" cy="5" rx="8" ry="3" />
