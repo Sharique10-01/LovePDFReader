@@ -1,5 +1,4 @@
 import { supabase } from './supabase'
-import { closePdf, loadPdf, renderThumbnail } from './pdf'
 
 export const MAX_FILE_BYTES = 50 * 1048576 // BR-3.6
 
@@ -43,6 +42,8 @@ export async function uploadDocument(file: File, userId: string): Promise<void> 
   let fingerprint: string | null = null
   let thumbnail: string | null = null
   try {
+    // The PDF engine is large, so it loads only when a book is uploaded or opened (BR-2.6)
+    const { closePdf, loadPdf, renderThumbnail } = await import('./pdf')
     const pdf = await loadPdf(buffer)
     pageCount = pdf.numPages
     fingerprint = pdf.fingerprints[0]

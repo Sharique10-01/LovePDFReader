@@ -32,6 +32,9 @@ export default function AccountPage() {
       <p className="muted small" style={{ textAlign: 'center', margin: 0 }}>
         Need a new password? Ask your admin to reset it.
       </p>
+      <p className="muted small" style={{ textAlign: 'center', margin: 0 }}>
+        LovePDFReader {__APP_VERSION__}
+      </p>
     </div>
   )
 }

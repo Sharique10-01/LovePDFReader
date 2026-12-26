@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
 import { isConfigured } from './lib/supabase'
@@ -10,8 +10,10 @@ import LibraryPage from './pages/LibraryPage'
 import AdminPage from './pages/AdminPage'
 import AccountPage from './pages/AccountPage'
 import NotebookPage from './pages/NotebookPage'
-import ReaderPage from './reader/ReaderPage'
-import PrintSheet from './pages/PrintSheet'
+// The reader and the print sheet carry the PDF engine and the summary editor; they load
+// only when opened, so the library and sign-in load faster (BR-2.6)
+const ReaderPage = lazy(() => import('./reader/ReaderPage'))
+const PrintSheet = lazy(() => import('./pages/PrintSheet'))
 import AppStatus from './components/AppStatus'
 
 function RequireAuth({ adminOnly = false, children }: { adminOnly?: boolean; children: ReactNode }) {
@@ -151,7 +153,9 @@ export default function App() {
             path="/read/:id"
             element={
               <RequireAuth>
-                <ReaderPage />
+                <Suspense fallback={<div className="center muted">Opening the book…</div>}>
+                  <ReaderPage />
+                </Suspense>
               </RequireAuth>
             }
           />
@@ -159,7 +163,9 @@ export default function App() {
             path="/print/:id"
             element={
               <RequireAuth>
-                <PrintSheet />
+                <Suspense fallback={<div className="center muted">Preparing the revision sheet…</div>}>
+                  <PrintSheet />
+                </Suspense>
               </RequireAuth>
             }
           />

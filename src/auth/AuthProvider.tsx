@@ -32,16 +32,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfile(null)
       return
     }
-    setLoading(true)
-    supabase
-      .from('profiles')
-      .select('id, email, full_name, role, status, storage_limit_bytes')
-      .eq('id', userId)
-      .single()
-      .then(({ data }) => {
-        setProfile((data as Profile) ?? null)
-        setLoading(false)
-      })
+    let cancelled = false
+    const load = () =>
+      supabase
+        .from('profiles')
+        .select('id, email, full_name, role, status, storage_limit_bytes')
+        .eq('id', userId)
+        .single()
+        .then(({ data }) => {
+          if (cancelled) return
+          if (data) setProfile(data as Profile)
+          setLoading(false)
+        })
+    // Offline, the request retries for several seconds before failing: open the app straight away
+    // and load the account details once the connection is back (BR-2.5)
+    setLoading(navigator.onLine)
+    load()
+    window.addEventListener('online', load)
+    return () => {
+      cancelled = true
+      window.removeEventListener('online', load)
+    }
   }, [userId])
 
   const signIn = async (email: string, password: string) => {
