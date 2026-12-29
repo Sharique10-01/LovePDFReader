@@ -27,6 +27,7 @@ type Fit = 'page' | 'width' | 'custom'
 const GAP = 4 // px between pages in a spread (the "book spine")
 const PHONE_MAX = 700 // below this width: phone layout (DS-8)
 const MODE_CHOSEN_KEY = 'lpr.pageModeChosen'
+const SWIPE_HINT_KEY = 'lpr.swipeHintShown'
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const isDraft = (n: StickyNote) => n.id.startsWith('draft-')
@@ -147,6 +148,13 @@ export default function ReaderPage() {
   }, [id])
 
   // ---------- Sizes ----------
+  const [coarsePointer, setCoarsePointer] = useState(() => window.matchMedia('(pointer: coarse)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(pointer: coarse)')
+    const onChange = () => setCoarsePointer(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
   useEffect(() => {
     const onResize = () => setWinW(window.innerWidth)
     window.addEventListener('resize', onResize)
@@ -167,8 +175,11 @@ export default function ReaderPage() {
   const fullInPanel = winW < 900
   const compactBar = winW < 1360 // tablets and small laptops: zoom moves from the toolbar into the Lighting panel
   const canDouble = !isPhone
+  // BR-4.5b: phones and touch-screen tablets turn pages by swiping, so they have no Prev/Next buttons
+  // and no room kept under the page for them; the page fills the reading area, centred
+  const swipeOnly = isPhone || coarsePointer
   const pad = isPhone ? 8 : 24
-  const padBottom = isPhone ? 84 : 80 // room under the pages for the floating Prev/Next buttons
+  const padBottom = swipeOnly ? pad : 80 // room under the pages for the floating Prev/Next buttons
   const preferredMode: PageMode = modeChosen
     ? prefs.page_mode
     : winW >= 1000 && window.innerWidth > window.innerHeight
@@ -248,24 +259,30 @@ export default function ReaderPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [next, prev, goTo, numPages, session.paused, full])
 
-  // Swipe on touch screens (only when the page isn't zoomed wider than the screen)
-  const touch = useRef<{ x: number; y: number } | null>(null)
+  // Swipe on touch screens. When the page is zoomed wider than the screen, a swipe first scrolls it;
+  // once at its left or right edge, a further swipe that way turns the page (BR-4.5b)
+  // scrollLeft at the start: a swipe that only scrolled to the edge doesn't also turn the page
+  const touch = useRef<{ x: number; y: number; scrollLeft: number } | null>(null)
   const onTouchStart = (e: React.TouchEvent) => {
     const onNote = (e.target as Element).closest?.('.note-layer button, .note-card')
-    touch.current = e.touches.length === 1 && !onNote ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
+    touch.current =
+      e.touches.length === 1 && !onNote
+        ? { x: e.touches[0].clientX, y: e.touches[0].clientY, scrollLeft: viewerRef.current?.scrollLeft ?? 0 }
+        : null
   }
   const onTouchEnd = (e: React.TouchEvent) => {
     const start = touch.current
     touch.current = null
     const el = viewerRef.current
-    if (!start || !el || el.scrollWidth > el.clientWidth + 2) return
+    if (!start || !el) return
     if (window.getSelection()?.toString()) return // selecting text, not swiping
     const dx = e.changedTouches[0].clientX - start.x
     const dy = e.changedTouches[0].clientY - start.y
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      if (dx < 0) next()
-      else prev()
-    }
+    if (Math.abs(dx) <= 60 || Math.abs(dx) <= Math.abs(dy) * 1.5) return
+    const atLeft = el.scrollLeft <= 2 && start.scrollLeft <= 2
+    const atRight = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2 && start.scrollLeft >= el.scrollWidth - el.clientWidth - 2
+    if (dx < 0 && atRight) next()
+    else if (dx > 0 && atLeft) prev()
   }
 
   // ---------- Progress saving (BR-4.6) ----------
@@ -284,10 +301,13 @@ export default function ReaderPage() {
     saveTimer.current = window.setTimeout(saveNow, 1200)
   }, [saveNow])
 
-  // New page: scroll to top (unless resuming), then save
+  // New page: start at its top-left (unless resuming), then save
   useEffect(() => {
     if (!pdf) return
-    if (restorePos.current == null && viewerRef.current) viewerRef.current.scrollTop = 0
+    if (restorePos.current == null && viewerRef.current) {
+      viewerRef.current.scrollTop = 0
+      viewerRef.current.scrollLeft = 0 // a zoomed page starts at the beginning of the line (BR-4.5b)
+    }
     scheduleSave()
   }, [page, pdf, scheduleSave])
 
@@ -319,6 +339,35 @@ export default function ReaderPage() {
     const t = window.setTimeout(() => setToast(null), 4000)
     return () => window.clearTimeout(t)
   }, [toast])
+
+  // First book opened on a touch screen: say how to turn the page, after any other message (BR-4.5b)
+  const toastRef = useRef(toast)
+  useEffect(() => {
+    toastRef.current = toast
+  }, [toast])
+  useEffect(() => {
+    if (!pdf || !swipeOnly) return
+    try {
+      if (localStorage.getItem(SWIPE_HINT_KEY)) return
+    } catch {
+      return
+    }
+    let t: number
+    const show = () => {
+      if (toastRef.current) {
+        t = window.setTimeout(show, 4200)
+        return
+      }
+      setToast({ text: 'Swipe left or right to turn the page' })
+      try {
+        localStorage.setItem(SWIPE_HINT_KEY, '1')
+      } catch {
+        // private mode: the hint may show again next time
+      }
+    }
+    t = window.setTimeout(show, 1200)
+    return () => window.clearTimeout(t)
+  }, [pdf, swipeOnly])
 
   // ---------- Full window (BR-4.18) ----------
   function toggleFull() {
@@ -1013,7 +1062,7 @@ export default function ReaderPage() {
               sizes &&
               sizes.length === spread.length && (
                 <div
-                  className={`spread ${spread.length === 2 ? 'two' : ''}`}
+                  className={`spread ${spread.length === 2 ? 'two' : ''} ${swipeOnly ? 'centered' : ''}`}
                   style={{
                     gap: GAP,
                     padding: `${pad}px ${pad}px ${padBottom}px`,
@@ -1054,8 +1103,8 @@ export default function ReaderPage() {
             </div>
           )}
 
-          {/* Floating page turners, always visible (BR-4.5a) */}
-          {pdf && (
+          {/* Floating page turners, always visible on laptops (BR-4.5a); phones and tablets swipe (BR-4.5b) */}
+          {pdf && !swipeOnly && (
             <>
               <button
                 className="float-nav prev"

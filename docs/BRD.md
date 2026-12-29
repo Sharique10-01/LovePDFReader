@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.26 |
+| Version | 1.27 |
 | Status | Approved for build |
 | Last updated | 2026-12-26 |
 
@@ -69,6 +69,10 @@ A PDF reader that makes reading a PDF feel like studying a real book: you highli
 - **BR-4.4** Zoom in, zoom out, fit width, fit page.
 - **BR-4.5** Navigation: next/previous page, go to page number, table of contents (from the PDF outline when present), swipe on touch devices, arrow keys on laptop.
 - **BR-4.5a** Floating **Previous** (bottom-left) and **Next** (bottom-right) buttons stay on screen over the page at all times, so the reader never has to scroll back up to turn the page. Moving to a new page starts it at the top.
+- **BR-4.5b Phones and tablets turn pages by swiping (v1.27):** on phones and on touch-screen tablets the floating Previous/Next buttons are not shown; swiping left or right turns the page (BR-4.5). Laptops, including touch-screen laptops used with a mouse, keep the buttons.
+  - Without the buttons, the space kept under the page for them goes too, so the page uses the whole reading area. A page shorter than the screen sits in the middle of it rather than at the top.
+  - Swiping also works when the page is zoomed wider than the screen: once scrolled to the page's left or right edge, a further swipe that way turns the page. The new page starts at its top-left.
+  - The first time a book is opened on a touch screen, a short hint says "Swipe left or right to turn the page".
 
 ### 5.2 Continue reading and Pause
 - **BR-4.6** The current page and position are saved automatically while reading and synced to the account.
@@ -322,3 +326,4 @@ Positions are stored in **PDF page coordinates** (normalized 0–1), so annotati
 | 1.24 | 2026-12-26 | Stage 6A findings: BR-4.3 page-mode default fixed (a theme or sound change no longer locks Single page); BR-2.4 detail on keyboard and touch tap sizes; reader toolbar overlap fixed (the buttons keep their size and the title gives way). |
 | 1.25 | 2026-12-26 | Stage 6A pushed. Stage 6B started: BR-2.5 detail (Install app shows when already installed; the offline cache holds only the app's own files, never books, notes or account data; the app checks for a new version on each open). |
 | 1.26 | 2026-12-26 | Stage 6B pushed. Stage 6C started: BR-2.6 detail (headers also block camera, microphone and location; the PDF engine also loads on upload; release checklist in the README; the Account page shows the version). BR-2.5: opening the app offline no longer waits about 8 s on "Loading…". |
+| 1.27 | 2026-12-29 | Added BR-4.5b at the user's request: no Prev/Next buttons on phones and tablets (swipe instead), the page fills the reading area and sits in the middle, swiping works when zoomed in, and a one-time swipe hint. |
